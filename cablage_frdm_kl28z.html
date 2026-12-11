@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Câblage Visuel — FRDM-KL28Z + BMP280 + XBee</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <script>
+    (function() {
+      const saved = localStorage.getItem('inf1633_theme');
+      if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('inf1633_theme', isDark ? 'dark' : 'light');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = document.documentElement.classList.contains('dark') ? '☀️ Clair' : '🌙 Sombre';
+    });
+  </script>
+  <style>
+    .wire-path { transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .wire-dim { opacity: 0.18; }
+    .wire-focus { stroke-width: 5.5 !important; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <nav class="sticky top-0 z-50 mb-4 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-3 sm:px-6 py-2.5 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">💻 Guide du Code</a><a href="workspace_dashboard.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">📊 Dashboard Projet</a><a href="cablage_frdm_kl28z.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">🔴 Câblage BMP280</a><a href="cablage_td4_xbee.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">📡 Câblage XBee</a><a href="fiche_oral.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">🎓 Fiche Oral & Gemini</a>
+      </div>
+      <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] whitespace-nowrap shrink-0">🌙 Sombre</button>
+    </div>
+  </nav>
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+            Schéma de câblage réel
+          </span>
+          <span class="text-xs text-[var(--muted-foreground)] font-mono">FRDM-KL28Z (connecteurs USB en HAUT)</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold">Où planter chaque fil de couleur sur la carte</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Survole ou clique un fil dans la légende en bas pour le faire ressortir et voir quel trou compter.
+        </p>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-bmp" onclick="setMode('bmp')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          TD3 : BMP280 (Température)
+        </button>
+        <button id="btn-xbee" onclick="setMode('xbee')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          TD4 : XBee (Radio)
+        </button>
+        <button id="btn-all" onclick="setMode('all')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          Projet Final (Les deux)
+        </button>
+      </div>
+    </header>
+
+    <!-- Safety Banner -->
+    <div class="bg-[var(--card)] border border-[var(--warning)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center gap-2">
+      <span class="font-bold text-[var(--warning)]">RÈGLE D'OR :</span>
+      <span>Toujours <strong>débrancher le câble USB (SDAUSB)</strong> avant de planter ou retirer un fil. Utiliser uniquement <strong>3,3 V</strong> (jamais 5 V sur le BMP280 ou un XBee brut).</span>
+    </div>
+
+    <!-- Main SVG Board Diagram -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 overflow-x-auto">
+      <svg id="board-svg" viewBox="0 0 980 620" class="w-full min-w-[780px] h-auto select-none">
+        <!-- ================= LEFT MODULE: BMP280 ================= -->
+        <g id="module-bmp280">
+          <rect x="24" y="195" width="168" height="248" rx="14" fill="#1e3a5f" stroke="#60a5fa" stroke-width="2.5" />
+          <text x="108" y="224" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">BMP280</text>
+          <text x="108" y="242" text-anchor="middle" fill="#bfdbfe" font-size="12">Capteur I²C (0x76)</text>
+          <!-- Metallic sensor cap -->
+          <rect x="44" y="275" width="44" height="44" rx="5" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2" />
+          <circle cx="74" cy="288" r="4" fill="#334155" />
+
+          <!-- 6 BMP280 Pins (right edge of module) -->
+          <!-- VCC -->
+          <circle cx="174" cy="272" r="7" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+          <text x="158" y="276" text-anchor="end" fill="#ffffff" font-size="12" font-weight="700">VCC (3V3)</text>
+          <!-- GND -->
+          <circle cx="174" cy="302" r="7" fill="#18181b" stroke="#ffffff" stroke-width="2" />
+          <text x="158" y="306" text-anchor="end" fill="#ffffff" font-size="12" font-weight="700">GND</text>
+          <!-- SCL -->
+          <circle cx="174" cy="332" r="7" fill="#eab308" stroke="#ffffff" stroke-width="2" />
+          <text x="158" y="336" text-anchor="end" fill="#ffffff" font-size="12" font-weight="700">SCL</text>
+          <!-- SDA -->
+          <circle cx="174" cy="362" r="7" fill="#3b82f6" stroke="#ffffff" stroke-width="2" />
+          <text x="158" y="366" text-anchor="end" fill="#ffffff" font-size="12" font-weight="700">SDA</text>
+          <!-- CSB -->
+          <circle cx="174" cy="392" r="7" fill="#f87171" stroke="#ffffff" stroke-width="2" />
+          <text x="158" y="396" text-anchor="end" fill="#fecaca" font-size="12" font-weight="600">CSB*</text>
+          <!-- SDO -->
+          <circle cx="174" cy="422" r="7" fill="#71717a" stroke="#ffffff" stroke-width="2" />
+          <text x="158" y="426" text-anchor="end" fill="#e4e4e7" font-size="12" font-weight="600">SDO*</text>
+
+          <text x="108" y="463" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">*si présents (module 6 broches) :</text>
+          <text x="108" y="479" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">CSB → 3.3V | SDO → GND</text>
+        </g>
+
+        <!-- ================= RIGHT MODULE: XBEE ================= -->
+        <g id="module-xbee">
+          <rect x="788" y="195" width="168" height="230" rx="14" fill="#14532d" stroke="#4ade80" stroke-width="2.5" />
+          <text x="872" y="224" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">XBEE (AP=0)</text>
+          <text x="872" y="242" text-anchor="middle" fill="#bbf7d0" font-size="12">802.15.4 • 115200</text>
+          <text x="872" y="260" text-anchor="middle" fill="#86efac" font-size="12">CH=B • ID=37</text>
+
+          <!-- 4 XBee Pins (left edge of module) -->
+          <!-- VCC -->
+          <circle cx="806" cy="292" r="7" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+          <text x="822" y="296" text-anchor="start" fill="#ffffff" font-size="12" font-weight="700">VCC (3.3V)</text>
+          <!-- GND -->
+          <circle cx="806" cy="326" r="7" fill="#18181b" stroke="#ffffff" stroke-width="2" />
+          <text x="822" y="330" text-anchor="start" fill="#ffffff" font-size="12" font-weight="700">GND</text>
+          <!-- DOUT -->
+          <circle cx="806" cy="360" r="7" fill="#22c55e" stroke="#ffffff" stroke-width="2" />
+          <text x="822" y="364" text-anchor="start" fill="#ffffff" font-size="12" font-weight="700">DOUT (TX)</text>
+          <!-- DIN -->
+          <circle cx="806" cy="394" r="7" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+          <text x="822" y="398" text-anchor="start" fill="#ffffff" font-size="12" font-weight="700">DIN (RX)</text>
+        </g>
+
+        <!-- ================= CENTER BOARD: FRDM-KL28Z ================= -->
+        <g id="frdm-board">
+          <!-- PCB Outline (vraie carte NXP Freedom rouge) -->
+          <rect x="330" y="45" width="320" height="535" rx="18" fill="#7f1d1d" stroke="#f87171" stroke-width="3" />
+
+          <!-- USB Ports at TOP -->
+          <!-- SDAUSB (Left) -->
+          <rect x="368" y="30" width="66" height="32" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <text x="401" y="22" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">SDAUSB (PC)</text>
+          <circle cx="445" cy="54" r="5" fill="#22c55e" />
+          <text x="445" y="74" text-anchor="middle" fill="#bbf7d0" font-size="12">LED USB</text>
+
+          <!-- KL28Z USB (Right) -->
+          <rect x="546" y="30" width="66" height="32" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2" />
+          <text x="579" y="22" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">KL28Z USB</text>
+
+          <!-- Central MCU Chip -->
+          <rect x="442" y="232" width="96" height="96" rx="6" fill="#18181b" stroke="#52525b" stroke-width="2" />
+          <text x="490" y="274" text-anchor="middle" fill="#f4f4f5" font-size="12" font-weight="700">MKL28Z</text>
+          <text x="490" y="292" text-anchor="middle" fill="#a1a1aa" font-size="12">512VLL7</text>
+
+          <!-- RGB LED -->
+          <rect x="470" y="360" width="40" height="24" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+          <circle cx="490" cy="372" r="7" fill="#ef4444" />
+          <text x="490" y="400" text-anchor="middle" fill="#fecaca" font-size="12" font-weight="600">LED RGB (PTE29)</text>
+
+          <!-- Board Title -->
+          <text x="490" y="455" text-anchor="middle" fill="#dcfce7" font-size="16" font-weight="700">FRDM-KL28Z</text>
+          <text x="490" y="476" text-anchor="middle" fill="#86efac" font-size="12">Rangée EXTÉRIEURE = trous pairs (Arduino)</text>
+
+          <!-- RESET button -->
+          <circle cx="490" cy="112" r="14" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+          <text x="490" y="140" text-anchor="middle" fill="#dcfce7" font-size="12">RESET</text>
+
+          <!-- Headers Container (generated by JS for exact pins) -->
+          <g id="headers-layer"></g>
+        </g>
+
+        <!-- ================= WIRES LAYER ================= -->
+        <g id="wires-layer"></g>
+      </svg>
+    </div>
+
+    <!-- Interactive Wire Legend & Hole Counting Guide -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm sm:text-base font-bold">Guide fil par fil (clique ou survole pour isoler un fil)</h2>
+        <button onclick="highlightWire(null)" class="text-xs text-[var(--primary)] hover:underline">Tout afficher</button>
+      </div>
+      <div id="wire-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // Exact FRDM-KL28Z dual-row headers (verified against pin_mux.c and TD3/TD4 PDFs)
+    // Left headers (J3 top-left, J4 bottom-left): outer column = even pins (x=352), inner column = odd pins (x=370)
+    // Right headers (J2 top-right, J1 bottom-right): outer column = even pins (x=628), inner column = odd pins (x=610)
+    const J3_OUTER = [
+      { pin: 2,  label: "NC" },
+      { pin: 4,  label: "IOREF" },
+      { pin: 6,  label: "RST" },
+      { pin: 8,  label: "3.3V",  id: "J3_8" },
+      { pin: 10, label: "5V" },
+      { pin: 12, label: "GND",   id: "J3_12" },
+      { pin: 14, label: "GND",   id: "J3_14" },
+      { pin: 16, label: "VIN" }
+    ];
+
+    const J4_OUTER = [
+      { pin: 2,  label: "A0" },
+      { pin: 4,  label: "A1" },
+      { pin: 6,  label: "A2" },
+      { pin: 8,  label: "A3" },
+      { pin: 10, label: "A4/SDA", id: "J4_10" },
+      { pin: 12, label: "A5/SCL", id: "J4_12" }
+    ];
+
+    const J2_OUTER = [
+      { pin: 20, label: "D15" },
+      { pin: 18, label: "D14" },
+      { pin: 16, label: "AREF" },
+      { pin: 14, label: "GND" },
+      { pin: 12, label: "D13" },
+      { pin: 10, label: "D12/TX", id: "J2_10" },
+      { pin: 8,  label: "D11/RX", id: "J2_8" },
+      { pin: 6,  label: "D10" },
+      { pin: 4,  label: "D9" },
+      { pin: 2,  label: "D8" }
+    ];
+
+    const J1_OUTER = [
+      { pin: 16, label: "D7" },
+      { pin: 14, label: "D6" },
+      { pin: 12, label: "D5" },
+      { pin: 10, label: "D4" },
+      { pin: 8,  label: "D3" },
+      { pin: 6,  label: "D2" },
+      { pin: 4,  label: "D1" },
+      { pin: 2,  label: "D0" }
+    ];
+
+    const pinCoords = {};
+    const spacing = 22;
+
+    function buildHeader(name, pins, startY, isLeft) {
+      const outerX = isLeft ? 352 : 628;
+      const innerX = isLeft ? 370 : 610;
+      const boxX = isLeft ? 340 : 598;
+      const boxH = pins.length * spacing + 14;
+      let svg = `<rect x="${boxX}" y="${startY - 14}" width="42" height="${boxH}" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1.5" />`;
+      svg += `<text x="${boxX + 21}" y="${startY - 20}" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="700">${name}</text>`;
+
+      pins.forEach((p, idx) => {
+        const y = startY + idx * spacing;
+        if (p.id) pinCoords[p.id] = { x: outerX, y };
+        // Inner row hole (grey)
+        svg += `<circle cx="${innerX}" cy="${y}" r="5" fill="#334155" stroke="#64748b" stroke-width="1" />`;
+        // Outer row hole (default dark, colored overlay if active)
+        svg += `<circle id="hole-${p.id || name + '_' + p.pin}" cx="${outerX}" cy="${y}" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />`;
+        // Label inside board
+        const textX = isLeft ? 388 : 592;
+        const anchor = isLeft ? "start" : "end";
+        const isKey = Boolean(p.id);
+        svg += `<text x="${textX}" y="${y + 4}" text-anchor="${anchor}" fill="${isKey ? '#ffffff' : '#bbf7d0'}" font-size="12" font-weight="${isKey ? '700' : '400'}">${p.label}</text>`;
+      });
+      return svg;
+    }
+
+    const headersLayer = document.getElementById("headers-layer");
+    headersLayer.innerHTML =
+      buildHeader("J3", J3_OUTER, 155, true) +
+      buildHeader("J4", J4_OUTER, 385, true) +
+      buildHeader("J2", J2_OUTER, 118, false) +
+      buildHeader("J1", J1_OUTER, 385, false);
+
+    // Wire definitions
+    const WIRES = [
+      {
+        id: "bmp-vcc",
+        group: "bmp",
+        color: "#ef4444",
+        colorName: "Rouge",
+        title: "BMP280 VCC → 3,3 V",
+        pinId: "J3_8",
+        howToFind: "Connecteur J3 (haut-gauche), rangée EXTÉRIEURE, 4e trou depuis le haut (J3 pin 8 = 3.3V).",
+        extra: "Alimentation 3,3 V du BMP280.",
+        path: () => `M 174 272 C 250 272, 245 ${pinCoords.J3_8.y}, ${pinCoords.J3_8.x} ${pinCoords.J3_8.y}`
+      },
+      {
+        id: "bmp-gnd",
+        group: "bmp",
+        color: "#18181b",
+        strokeBorder: "#ffffff",
+        colorName: "Noir",
+        title: "BMP280 GND → Masse",
+        pinId: "J3_12",
+        howToFind: "Connecteur J3 (haut-gauche), rangée EXTÉRIEURE, 6e trou depuis le haut (J3 pin 12 = GND).",
+        extra: "Masse commune indispensable.",
+        path: () => `M 174 302 C 255 302, 255 ${pinCoords.J3_12.y}, ${pinCoords.J3_12.x} ${pinCoords.J3_12.y}`
+      },
+      {
+        id: "bmp-sda",
+        group: "bmp",
+        color: "#3b82f6",
+        colorName: "Bleu",
+        title: "BMP280 SDA → A4 (PTC2)",
+        pinId: "J4_10",
+        howToFind: "Connecteur J4 (bas-gauche), rangée EXTÉRIEURE, 5e trou (avant-dernier = A4 / J4 pin 10).",
+        extra: "Ligne de données I²C (LPI2C1_SDA).",
+        path: () => `M 174 362 C 255 362, 255 ${pinCoords.J4_10.y}, ${pinCoords.J4_10.x} ${pinCoords.J4_10.y}`
+      },
+      {
+        id: "bmp-scl",
+        group: "bmp",
+        color: "#eab308",
+        colorName: "Jaune",
+        title: "BMP280 SCL → A5 (PTC1)",
+        pinId: "J4_12",
+        howToFind: "Connecteur J4 (bas-gauche), rangée EXTÉRIEURE, 6e trou (TOUT DERNIER trou en bas = A5 / J4 pin 12).",
+        extra: "Ligne d'horloge I²C à 100 kHz (LPI2C1_SCL).",
+        path: () => `M 174 332 C 228 332, 228 ${pinCoords.J4_12.y}, ${pinCoords.J4_12.x} ${pinCoords.J4_12.y}`
+      },
+      {
+        id: "bmp-csb",
+        group: "bmp",
+        color: "#f87171",
+        dashed: true,
+        colorName: "Rouge clair (pont)",
+        title: "BMP280 CSB → 3,3 V (si 6 broches)",
+        pinId: "J3_8",
+        howToFind: "Relier CSB au même rail 3,3 V que VCC (ne jamais laisser flottant si la broche existe).",
+        extra: "Force le mode I²C (au lieu de SPI).",
+        path: () => `M 174 392 C 208 392, 208 272, 174 272`
+      },
+      {
+        id: "bmp-sdo",
+        group: "bmp",
+        color: "#71717a",
+        dashed: true,
+        colorName: "Gris (pont)",
+        title: "BMP280 SDO → GND (adresse 0x76)",
+        pinId: "J3_12",
+        howToFind: "Relier SDO à GND pour fixer l'adresse 0x76 (celle de td3_bmp280_interface.h).",
+        extra: "Si relié à 3,3 V, l'adresse devient 0x77.",
+        path: () => `M 174 422 C 218 422, 218 302, 174 302`
+      },
+      {
+        id: "xbee-vcc",
+        group: "xbee",
+        color: "#ef4444",
+        colorName: "Rouge",
+        title: "XBee VCC → 3,3 V",
+        pinId: "J3_8",
+        howToFind: "Connecteur J3 (haut-gauche), rangée EXTÉRIEURE, 4e trou (J3 pin 8 = 3.3V). Jamais 5V sur XBee brut !",
+        extra: "Partage le rail 3,3 V sur breadboard si BMP280 + XBee branchés ensemble.",
+        path: () => `M 806 292 C 745 292, 745 86, 490 86 C 300 86, 295 ${pinCoords.J3_8.y}, ${pinCoords.J3_8.x} ${pinCoords.J3_8.y}`
+      },
+      {
+        id: "xbee-gnd",
+        group: "xbee",
+        color: "#18181b",
+        strokeBorder: "#ffffff",
+        colorName: "Noir",
+        title: "XBee GND → Masse",
+        pinId: "J3_14",
+        howToFind: "Connecteur J3 (haut-gauche), rangée EXTÉRIEURE, 7e trou (J3 pin 14 = GND).",
+        extra: "Masse commune obligatoire entre FRDM et XBee.",
+        path: () => `M 806 326 C 755 326, 755 595, 490 595 C 280 595, 280 ${pinCoords.J3_14.y}, ${pinCoords.J3_14.x} ${pinCoords.J3_14.y}`
+      },
+      {
+        id: "xbee-dout",
+        group: "xbee",
+        color: "#22c55e",
+        colorName: "Vert",
+        title: "XBee DOUT → D11 (PTD2 RX)",
+        pinId: "J2_8",
+        howToFind: "Connecteur J2 (haut-droite), rangée EXTÉRIEURE, 7e trou depuis le haut (D11 / J2 pin 8).",
+        extra: "Croisement UART : sortie DOUT du XBee → entrée RX (PTD2) de la FRDM.",
+        path: () => `M 806 360 C 715 360, 715 ${pinCoords.J2_8.y}, ${pinCoords.J2_8.x} ${pinCoords.J2_8.y}`
+      },
+      {
+        id: "xbee-din",
+        group: "xbee",
+        color: "#f97316",
+        colorName: "Orange",
+        title: "XBee DIN ← D12 (PTD3 TX)",
+        pinId: "J2_10",
+        howToFind: "Connecteur J2 (haut-droite), rangée EXTÉRIEURE, 6e trou depuis le haut (D12 / J2 pin 10).",
+        extra: "Croisement UART : sortie TX (PTD3) de la FRDM → entrée DIN du XBee.",
+        path: () => `M 806 394 C 735 394, 735 ${pinCoords.J2_10.y}, ${pinCoords.J2_10.x} ${pinCoords.J2_10.y}`
+      }
+    ];
+
+    let currentMode = "bmp";
+    let focusedWire = null;
+
+    function getActiveWires() {
+      if (currentMode === "all") return WIRES;
+      return WIRES.filter(w => w.group === currentMode);
+    }
+
+    function renderDiagram() {
+      // Show/hide modules
+      document.getElementById("module-bmp280").style.opacity = (currentMode === "bmp" || currentMode === "all") ? "1" : "0.18";
+      document.getElementById("module-xbee").style.opacity = (currentMode === "xbee" || currentMode === "all") ? "1" : "0.18";
+
+      // Reset all outer holes
+      Object.keys(pinCoords).forEach(id => {
+        const el = document.getElementById(`hole-${id}`);
+        if (el) {
+          el.setAttribute("fill", "#1e293b");
+          el.setAttribute("stroke", "#94a3b8");
+          el.setAttribute("r", "6");
+        }
+      });
+
+      const active = getActiveWires();
+      const wiresLayer = document.getElementById("wires-layer");
+      wiresLayer.innerHTML = active.map(w => {
+        const isDim = focusedWire && focusedWire !== w.id;
+        const isFocus = focusedWire === w.id;
+        const d = w.path();
+        const dash = w.dashed ? 'stroke-dasharray="7 5"' : "";
+        let html = "";
+        if (w.strokeBorder) {
+          html += `<path d="${d}" fill="none" stroke="${w.strokeBorder}" stroke-width="${isFocus ? 8 : 6}" stroke-linecap="round" class="wire-path ${isDim ? 'wire-dim' : ''}" />`;
+        }
+        html += `<path d="${d}" fill="none" stroke="${w.color}" stroke-width="${isFocus ? 5.5 : 3.8}" stroke-linecap="round" ${dash} class="wire-path ${isDim ? 'wire-dim' : ''} ${isFocus ? 'wire-focus' : ''}" />`;
+        return html;
+      }).join("");
+
+      // Color active pin holes
+      active.forEach(w => {
+        if (!w.dashed) {
+          const hole = document.getElementById(`hole-${w.pinId}`);
+          if (hole) {
+            hole.setAttribute("fill", w.color);
+            hole.setAttribute("stroke", "#ffffff");
+            hole.setAttribute("r", focusedWire === w.id ? "8.5" : "7");
+          }
+        }
+      });
+
+      // Render legend cards
+      const cards = document.getElementById("wire-cards");
+      cards.innerHTML = active.map(w => `
+        <button
+          onmouseenter="highlightWire('${w.id}')"
+          onmouseleave="highlightWire(null)"
+          onclick="highlightWire(focusedWire === '${w.id}' ? null : '${w.id}')"
+          class="text-left p-3 rounded-xl border transition-colors ${
+            focusedWire === w.id
+              ? 'border-[var(--primary)] bg-[var(--secondary)]'
+              : 'border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]'
+          }">
+          <div class="flex items-center gap-2 font-bold text-xs">
+            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-[var(--border)]" style="background:${w.color}"></span>
+            <span>${w.title}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1.5 leading-relaxed">${w.howToFind}</div>
+          <div class="text-xs mt-1 font-medium">${w.extra}</div>
+        </button>
+      `).join("");
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      focusedWire = null;
+      ["bmp", "xbee", "all"].forEach(m => {
+        const btn = document.getElementById(`btn-${m}`);
+        btn.className = (m === mode)
+          ? "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+      });
+      renderDiagram();
+    }
+
+    function highlightWire(id) {
+      focusedWire = id;
+      renderDiagram();
+    }
+
+    renderDiagram();
+  </script>
+</body>
+</html>

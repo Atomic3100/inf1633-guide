@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guide Visuel du Code &amp; MCUXpresso — Projet C</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <script>
+    (function() {
+      const saved = localStorage.getItem('inf1633_theme');
+      if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('inf1633_theme', isDark ? 'dark' : 'light');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = document.documentElement.classList.contains('dark') ? '☀️ Clair' : '🌙 Sombre';
+    });
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <nav class="sticky top-0 z-50 mb-4 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-3 sm:px-6 py-2.5 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">💻 Guide du Code</a><a href="workspace_dashboard.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">📊 Dashboard Projet</a><a href="cablage_frdm_kl28z.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">🔴 Câblage BMP280</a><a href="cablage_td4_xbee.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">📡 Câblage XBee</a><a href="fiche_oral.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">🎓 Fiche Oral & Gemini</a>
+      </div>
+      <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] whitespace-nowrap shrink-0">🌙 Sombre</button>
+    </div>
+  </nav>
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+            Guide Visuel Interactif
+          </span>
+          <span class="text-xs text-[var(--muted-foreground)]">Projet C • TD1 → TD5 + FreeRTOS</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold">Comprendre chaque bloc du code + où cliquer dans MCUXpresso</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Clique sur n'importe quel bloc de code à gauche pour voir son explication simple, son origine (TD vs ajout IA) et si c'est obligatoire.
+        </p>
+      </div>
+
+      <!-- Top View Switch -->
+      <div class="flex gap-2">
+        <button id="view-code-btn" onclick="switchTopView('code')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          1. Code ligne par ligne
+        </button>
+        <button id="view-ide-btn" onclick="switchTopView('ide')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          2. Carte de l'écran MCUXpresso
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= VIEW 1: INTERACTIVE CODE WALKTHROUGH ================= -->
+    <section id="view-code" class="space-y-4">
+
+      <!-- File Tabs -->
+      <div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1" id="file-tabs"></div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-4 text-xs px-1">
+        <span class="inline-flex items-center gap-1.5 font-medium text-[var(--success)]">● Vient du TD</span>
+        <span class="inline-flex items-center gap-1.5 font-medium text-[var(--primary)]">● Ajouté / Corrigé (IA)</span>
+        <span class="inline-flex items-center gap-1.5 font-medium text-[var(--warning)]">● Facultatif / Nettoyable</span>
+      </div>
+
+      <!-- Side-by-Side Split: Code on Left, Explanation on Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: Clickable Code Blocks -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <span id="active-filename" class="font-mono text-sm font-bold text-[var(--primary)]"></span>
+            <span class="text-xs text-[var(--muted-foreground)]">Clique un bloc pour l'inspecter →</span>
+          </div>
+          <div id="code-blocks" class="space-y-2"></div>
+        </div>
+
+        <!-- Right: Explanation Inspector -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 lg:sticky lg:top-4">
+          <div id="block-inspector"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: MCUXPRESSO SCREEN MAP ================= -->
+    <section id="view-ide" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold">Plan visuel de ta fenêtre MCUXpresso IDE (clique une zone)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Pour ne jamais te perdre entre Project Explorer, l'éditeur, la Console, le Terminal et la Task List.</p>
+        </div>
+
+        <!-- Mockup of MCUXpresso Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 border-2 border-[var(--border)] rounded-xl p-3 bg-[var(--background)] space-y-2.5 text-xs">
+            <!-- Top Menu Bar -->
+            <button onclick="selectIdeZone('topbar')" id="ide-topbar" class="ide-zone w-full text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono font-bold">Barre du haut : File … Run  <span class="text-[var(--primary)]">RTOS</span>  Window</span>
+                <span class="font-mono text-[var(--success)]">▶ F8  |  ⏸ Pause  |  ■ Stop</span>
+              </div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">Boutons Resume (F8), Suspend (⏸) et menu RTOS → FreeRTOS → Task List</div>
+            </button>
+
+            <!-- Middle Row -->
+            <div class="grid grid-cols-12 gap-2.5">
+              <button onclick="selectIdeZone('explorer')" id="ide-explorer" class="ide-zone col-span-4 text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+                <div class="font-bold">Project Explorer</div>
+                <div class="font-mono text-[var(--muted-foreground)] mt-1 space-y-0.5">
+                  <div>📁 Projet C</div>
+                  <div class="pl-2 text-[var(--primary)] font-semibold">📂 source/</div>
+                  <div class="pl-4">chef_projet.c</div>
+                  <div class="pl-4">td1..td5_*</div>
+                  <div class="pl-2">📁 amazon-freertos</div>
+                  <div class="pl-2">📁 drivers</div>
+                </div>
+              </button>
+
+              <button onclick="selectIdeZone('editor')" id="ide-editor" class="ide-zone col-span-8 text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold">Éditeur de code (milieu)</span>
+                  <span class="font-mono text-[var(--primary)]">chef_projet.c</span>
+                </div>
+                <div class="font-mono text-[var(--muted-foreground)] mt-2 space-y-1">
+                  <div>#define ACTIVER_BMP280 1</div>
+                  <div>#define ACTIVER_XBEE   0</div>
+                  <div class="pt-1">int main(void) { ... }</div>
+                </div>
+                <div class="text-[var(--warning)] mt-2">Astuce : double-clique l'onglet pour sortir du plein écran !</div>
+              </button>
+            </div>
+
+            <!-- Bottom Row -->
+            <div class="grid grid-cols-12 gap-2.5">
+              <button onclick="selectIdeZone('quickstart')" id="ide-quickstart" class="ide-zone col-span-4 text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+                <div class="font-bold">Quickstart Panel</div>
+                <div class="mt-1.5 space-y-1 text-[var(--muted-foreground)]">
+                  <div>🔨 <strong>Build</strong> / Clean</div>
+                  <div>🐞 <strong>Debug</strong></div>
+                  <div>🔄 Terminate, Build &amp; Debug</div>
+                </div>
+              </button>
+
+              <button onclick="selectIdeZone('bottom')" id="ide-bottom" class="ide-zone col-span-8 text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition-colors">
+                <div class="flex flex-wrap gap-2 font-bold">
+                  <span class="px-2 py-0.5 rounded bg-[var(--secondary)]">Console (Build)</span>
+                  <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Terminal (COM3)</span>
+                  <span class="px-2 py-0.5 rounded border border-[var(--border)]">Task List</span>
+                </div>
+                <div class="font-mono text-[var(--muted-foreground)] mt-2">
+                  <div>[00:00:02] #1 Temp=22.45 C</div>
+                  <div>Task_LED | Task_Mesure | IDLE</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Explanation Card for IDE Zone -->
+          <div class="lg:col-span-5 bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+            <div id="ide-detail"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const FILES = [
+      {
+        id: "chef",
+        tab: "chef_projet.c + TD5",
+        filename: "source/chef_projet.c & td5_config.h",
+        blocks: [
+          {
+            id: "chef-td5-cfg",
+            label: "Réglages FreeRTOS dans td5_config.h (lignes 11–21)",
+            origin: "td",
+            originText: "TD5 / Projet Final",
+            necessity: "OBLIGATOIRE (Exigence F-4)",
+            code: `#define TD5_PERIODE_LED_MS     (500U)  /* Bascule LED rouge toutes les 500 ms */\n#define TD5_PERIODE_MESURE_MS  (5000U) /* Mesure + envoi XBee toutes les 5 s */\n\n#define TD5_STACK_LED          (256U)  /* 256 mots = 1024 octets */\n#define TD5_STACK_MESURE       (384U)  /* 384 mots = 1536 octets */\n#define TD5_TASK_PRIORITY      (1U)    /* Meme priorite pour les deux taches */`,
+            simple: "Définit les 2 périodes (500 ms pour la LED, 5 s pour les mesures), la mémoire pile réservée à chaque tâche en SRAM (en mots de 4 octets), et leur priorité égale à 1 (au-dessus d'IDLE qui vaut 0).",
+            oral: "« Task_Mesure a une pile plus grande (384 mots = 1536 octets) car elle appelle snprintf, PRINTF, LPI2C et LPUART2, tandis que Task_LED n'a besoin que de 256 mots. »"
+          },
+          {
+            id: "chef-led",
+            label: "Tâche 1 : Task_LED dans chef_projet.c (lignes 27–36)",
+            origin: "td",
+            originText: "Vient du TD5",
+            necessity: "OBLIGATOIRE (Exigence F-4)",
+            code: `static void Task_LED(void *pvParameters)\n{\n    (void)pvParameters;\n\n    for (;;)\n    {\n        LED_RED_TOGGLE();                                // -> board/board.h (LED rouge PTE29)\n        vTaskDelay(pdMS_TO_TICKS(TD5_PERIODE_LED_MS));   // -> amazon-freertos/FreeRTOS/tasks.c (500 ms)\n    }\n}`,
+            simple: "Inverse la LED rouge puis dort 500 ms (état Blocked) pour laisser le processeur à Task_Mesure ou IDLE.",
+            oral: "« Task_LED bascule PTE29 toutes les 500 ms avec vTaskDelay(), ce qui libère le CPU au lieu de bloquer dans une boucle d'attente active. »"
+          },
+          {
+            id: "chef-mesure",
+            label: "Tâche 2 : Task_Mesure dans chef_projet.c (lignes 39–87)",
+            origin: "ia",
+            originText: "Intégration écrite par l'IA (combine TD2+TD3+TD4+TD5)",
+            necessity: "OBLIGATOIRE (Exigences F-1, F-2, F-3, F-4, T-6)",
+            code: `static void Task_Mesure(void *pvParameters)\n{\n    uint32_t compteur = 0U;\n    rtc_datetime_t date = {0};\n    char trame[80];\n    (void)pvParameters;\n\n    for (;;)\n    {\n        int32_t centiC = 0;\n        status_t status;\n\n        compteur++;\n        RTC_App_GetTime(&date);                                           // -> td2_rtc_cuisine.c\n        status = BMP280_ReadTemperatureCentiC(BMP280_I2C_BASE, &centiC);  // -> td3_bmp280_cuisine.c\n\n        if (status == kStatus_Success)\n        {\n            uint32_t mag = (uint32_t)((centiC < 0) ? -(int64_t)centiC : (int64_t)centiC);\n            (void)snprintf(trame, sizeof(trame),\n                           "[%u%u:%u%u:%u%u] #%u Temp=%s%u.%u%u C\\r\\n",\n                           (unsigned int)(date.hour / 10U), (unsigned int)(date.hour % 10U),\n                           (unsigned int)(date.minute / 10U), (unsigned int)(date.minute % 10U),\n                           (unsigned int)(date.second / 10U), (unsigned int)(date.second % 10U),\n                           (unsigned int)compteur,\n                           (centiC < 0) ? "-" : "",\n                           (unsigned int)(mag / 100U),\n                           (unsigned int)((mag / 10U) % 10U),\n                           (unsigned int)(mag % 10U));\n        }\n        else\n        {\n            (void)snprintf(trame, sizeof(trame),\n                           "[%u%u:%u%u:%u%u] #%u ERR_BMP280=%d\\r\\n",\n                           (unsigned int)(date.hour / 10U), (unsigned int)(date.hour % 10U),\n                           (unsigned int)(date.minute / 10U), (unsigned int)(date.minute % 10U),\n                           (unsigned int)(date.second / 10U), (unsigned int)(date.second % 10U),\n                           (unsigned int)compteur,\n                           (int)status);\n        }\n\n        PRINTF("%s", trame);                                // -> utilities/fsl_debug_console.c\n        XBEE_UART_SendString(trame);                        // -> td4_xbee_cuisine.c\n\n        vTaskDelay(pdMS_TO_TICKS(TD5_PERIODE_MESURE_MS));   // -> tasks.c (5000 ms)\n    }\n}`,
+            simple: "Toutes les 5 s : lit l'heure RTC (TD2), lit la température BMP280 (TD3), formate UNE seule chaîne texte sans float (en séparant dizaines/unités et partie entière/centièmes), l'affiche sur le Terminal USB et l'envoie par XBee (TD4). Si le capteur est débranché, envoie ERR_BMP280 au lieu d'une fausse température.",
+            oral: "« Une seule tâche gère la chaîne acquérir → horodater → formater → afficher → transmettre, donc on n'a besoin ni de mutex ni de queue, conformément au cahier TD5. »"
+          },
+          {
+            id: "chef-main",
+            label: "main() dans chef_projet.c (lignes 89–156)",
+            origin: "ia",
+            originText: "Assemblage TD1..TD5 + sécurité T-6",
+            necessity: "OBLIGATOIRE (Section 4 & T-6)",
+            code: `int main(void)\n{\n    status_t status;\n\n    APP_InitBoard();                                        // -> td1_outil.h\n    APP_InitRedLED();                                       // -> td1_outil.h\n\n    AfficherSeparateur();                                   // -> td1_cuisine.c\n    PRINTF("INF1633 - Station Environnementale FreeRTOS (FRDM-KL28Z)\\r\\n");\n    AfficherSeparateur();                                   // -> td1_cuisine.c\n\n    status = RTC_App_Init(TD2_START_YEAR, TD2_START_MONTH, TD2_START_DAY,\n                          TD2_START_HOUR, TD2_START_MINUTE, TD2_START_SECOND); // -> td2_rtc_cuisine.c\n    if (status != kStatus_Success) APP_Fatal("Init RTC echouee : ordonnanceur non demarre.");\n\n    if (BMP280_InitBusI2C1() != kStatus_Success)                               // -> td3_bmp280_cuisine.c\n        APP_Fatal("Init LPI2C1 echouee : ordonnanceur non demarre.");\n    status = BMP280_Init(BMP280_I2C_BASE);                                     // -> td3_bmp280_cuisine.c\n    if (status != kStatus_Success) {\n        PRINTF("Echec identification BMP280 (addr=0x%X), status=%d\\r\\n", BMP280_I2C_ADDRESS, (int)status);\n        BMP280_ScanBusI2C(BMP280_I2C_BASE);\n        APP_Fatal("BMP280 absent ou invalide : ordonnanceur non demarre.");\n    }\n\n    if (XBEE_UART_Init() != kStatus_Success)                                   // -> td4_xbee_cuisine.c\n        APP_Fatal("Init LPUART2/XBee echouee : ordonnanceur non demarre.");\n\n    if ((pdMS_TO_TICKS(TD5_PERIODE_LED_MS) == 0U) || (pdMS_TO_TICKS(TD5_PERIODE_MESURE_MS) == 0U))\n        APP_Fatal("Periode FreeRTOS < 1 tick.");\n    if (xTaskCreate(Task_LED, "Task_LED", TD5_STACK_LED, NULL, TD5_TASK_PRIORITY, NULL) != pdPASS)\n        APP_Fatal("Creation Task_LED echouee (heap insuffisant).");\n    if (xTaskCreate(Task_Mesure, "Task_Mesure", TD5_STACK_MESURE, NULL, TD5_TASK_PRIORITY, NULL) != pdPASS)\n        APP_Fatal("Creation Task_Mesure echouee (heap insuffisant).");\n\n    vTaskStartScheduler();                                  // -> amazon-freertos/FreeRTOS/tasks.c\n    APP_Fatal("Retour imprevu de vTaskStartScheduler().");\n    return 1;\n}`,
+            simple: "Allume tous les composants une seule fois au démarrage (TD1 → TD2 → TD3 → TD4). Si un seul échoue, APP_Fatal() fige la carte AVANT de lancer FreeRTOS. Sinon, crée exactement les 2 tâches et donne le volant à l'ordonnanceur.",
+            oral: "« Si l'I²C échoue dans main() (ex. status=902 NACK), le programme signale le code et n'amorce pas l'ordonnanceur. »"
+          }
+        ]
+      },
+      {
+        id: "td1",
+        tab: "TD1 (Outil + Séparateur)",
+        filename: "source/td1_outil.h, td1_interface.h & td1_cuisine.c",
+        blocks: [
+          {
+            id: "td1-board",
+            label: "APP_InitBoard() dans td1_outil.h (lignes 19–27)",
+            origin: "ia",
+            originText: "Corrigé par l'IA pour ton SDK 2.5.0",
+            necessity: "OBLIGATOIRE (sinon erreur de compilation)",
+            code: `static inline void APP_InitBoard(void)\n{\n    BOARD_InitBootPins();\n    BOARD_InitBootClocks();\n    BOARD_InitBootPeripherals();\n#ifndef BOARD_INIT_DEBUG_CONSOLE_PERIPHERAL\n    BOARD_InitDebugConsole();\n#endif\n}`,
+            simple: "Configure les pins du port série USB (PTB16/PTB17), démarre les horloges (96 MHz + 48 MHz FIRC + 32 kHz RTC), appelle le hook périphériques (vide ici) et active PRINTF sur la prise USB OpenSDA (115200 bauds).",
+            oral: "« Dans le SDK de notre projet, BOARD_BootClockRUN n'existe pas et BOARD_InitPins est vide : on appelle donc BOARD_InitBootPins et BOARD_InitBootClocks. »"
+          },
+          {
+            id: "td1-led",
+            label: "APP_InitRedLED() dans td1_outil.h (lignes 29–34)",
+            origin: "td",
+            originText: "Vient du TD1 / TD5",
+            necessity: "OBLIGATOIRE",
+            code: `static inline void APP_InitRedLED(void)\n{\n    CLOCK_EnableClock(kCLOCK_PortE);\n    PORT_SetPinMux(BOARD_LED_RED_GPIO_PORT, BOARD_LED_RED_GPIO_PIN, kPORT_MuxAsGpio);\n    LED_RED_INIT(LOGIC_LED_OFF);\n}`,
+            simple: "1) Allume le disjoncteur du Port E (sinon HardFault), 2) met la broche PTE29 en mode GPIO (ON/OFF), 3) initialise la LED rouge en sortie, éteinte au départ.",
+            oral: "« Sur Kinetis, activer l'horloge du Port E avant d'accéder aux registres est indispensable pour éviter un HardFault. »"
+          },
+          {
+            id: "td1-fatal",
+            label: "APP_Fatal() dans td1_outil.h (lignes 36–43)",
+            origin: "td",
+            originText: "Vient du TD1..TD5 (sécurité T-6)",
+            necessity: "OBLIGATOIRE (Exigence T-6)",
+            code: `static inline void APP_Fatal(const char *message)\n{\n    PRINTF("ERREUR : %s\\r\\n", message);\n    for (;;)\n    {\n        /* Arret explicite : corriger puis relancer. */\n    }\n}`,
+            simple: "Affiche le message d'erreur une fois puis fige volontairement la carte dans une boucle infinie vide (car il n'y a pas de Windows où retourner) pour empêcher FreeRTOS de démarrer avec un capteur absent.",
+            oral: "« En embarqué, la boucle infinie for (;;) place la carte dans un état sûr après avoir signalé l'erreur, tant que l'utilisateur n'a pas corrigé le câblage et redémarré. »"
+          },
+          {
+            id: "td1-sep",
+            label: "AfficherSeparateur() dans td1_interface.h & td1_cuisine.c",
+            origin: "td",
+            originText: "100 % TD1 (juste renommé)",
+            necessity: "FACULTATIF (esthétique)",
+            code: `/* td1_interface.h (le menu) */\nvoid AfficherSeparateur(void);\n\n/* td1_cuisine.c (la cuisine) */\nvoid AfficherSeparateur(void)\n{\n    PRINTF("----------------------------------------\\r\\n");\n}`,
+            simple: "Affiche juste une ligne de tirets propre dans le Terminal. Montre le principe fichier .h (menu) + fichier .c (cuisine).",
+            oral: "« On l'a gardé depuis le TD1 pour séparer visuellement l'en-tête de démarrage dans la console. »"
+          }
+        ]
+      },
+      {
+        id: "td2",
+        tab: "TD2 (Horloge RTC)",
+        filename: "source/td2_config.h & td2_rtc_cuisine.c",
+        blocks: [
+          {
+            id: "td2-cfg",
+            label: "Constantes de date/heure initiale dans td2_config.h (lignes 11–33)",
+            origin: "td",
+            originText: "TD2 (date/heure de départ)",
+            necessity: "OBLIGATOIRE",
+            code: `#define TD2_START_YEAR   2026U\n#define TD2_START_MONTH  1U\n#define TD2_START_DAY    1U\n#define TD2_START_HOUR   0U\n#define TD2_START_MINUTE 0U\n#define TD2_START_SECOND 0U`,
+            simple: "Fixe l'heure de départ de l'horloge matérielle au démarrage de la carte (00:00:00). En mettant une heure invalide comme 30h, RTC_SetDatetime() renvoie une erreur et APP_Fatal() arrête tout (test de validation TD2).",
+            oral: "« Ces constantes centralisent la date initiale pour l'horodatage relatif dès la mise sous tension, sans modifier le driver RTC. »"
+          },
+          {
+            id: "td2-init",
+            label: "RTC_App_Init() dans td2_rtc_cuisine.c (lignes 10–38)",
+            origin: "td",
+            originText: "Code TD2 encapsulé en module",
+            necessity: "OBLIGATOIRE (Exigence F-2)",
+            code: `status_t RTC_App_Init(uint16_t year, uint8_t month, uint8_t day,\n                      uint8_t hour, uint8_t minute, uint8_t second)\n{\n    rtc_config_t rtcConfig;\n    rtc_datetime_t date = {0};\n    status_t status;\n\n    RTC_GetDefaultConfig(&rtcConfig);\n    RTC_Init(RTC, &rtcConfig);\n    RTC_SetClockSource(RTC);\n\n    date.year   = year;\n    date.month  = month;\n    date.day    = day;\n    date.hour   = hour;\n    date.minute = minute;\n    date.second = second;\n\n    /* Le compteur doit etre arrete avant d'ecrire une nouvelle date/heure. */\n    RTC_StopTimer(RTC);\n    status = RTC_SetDatetime(RTC, &date);\n    if (status != kStatus_Success)\n    {\n        return status;\n    }\n\n    RTC_StartTimer(RTC);\n    return kStatus_Success;\n}`,
+            simple: "1) Charge la config par défaut du périphérique RTC et sélectionne la source 32,768 kHz. 2) Remplit la structure 'date'. 3) Arrête le compteur (obligatoire sur Kinetis avant d'écrire), règle l'heure en vérifiant qu'elle est valide, puis redémarre le compteur matériel.",
+            oral: "« Le compteur matériel RTC doit être arrêté avant RTC_SetDatetime(), puis relancé : ensuite il compte les secondes de façon autonome avec le quartz 32,768 kHz, sans charger le CPU. »"
+          },
+          {
+            id: "td2-get",
+            label: "RTC_App_GetTime() dans td2_rtc_cuisine.c (lignes 40–46)",
+            origin: "td",
+            originText: "Encapsulation de RTC_GetDatetime (TD2)",
+            necessity: "OBLIGATOIRE",
+            code: `void RTC_App_GetTime(rtc_datetime_t *date)\n{\n    if (date != NULL)\n    {\n        RTC_GetDatetime(RTC, date);\n    }\n}`,
+            simple: "Vérifie que le pointeur n'est pas vide (NULL), puis lit les registres matériels de la RTC pour remplir la variable 'date' en RAM.",
+            oral: "« On passe &date (un pointeur) pour que le driver remplisse directement les champs hour, minute et second de notre variable locale. »"
+          },
+          {
+            id: "td2-print",
+            label: "RTC_App_PrintTime() dans td2_rtc_cuisine.c (lignes 48–60)",
+            origin: "opt",
+            originText: "Utilitaire TD2 (non appelé en mode FreeRTOS)",
+            necessity: "FACULTATIF (Task_Mesure formate directement)",
+            code: `void RTC_App_PrintTime(const rtc_datetime_t *date)\n{\n    if (date == NULL)\n    {\n        return;\n    }\n\n    /* Chiffres separes : garantit 00:01:09 meme si PRINTF ignore %02u. */\n    PRINTF("%u%u:%u%u:%u%u",\n           (unsigned int)(date->hour / 10U), (unsigned int)(date->hour % 10U),\n           (unsigned int)(date->minute / 10U), (unsigned int)(date->minute % 10U),\n           (unsigned int)(date->second / 10U), (unsigned int)(date->second % 10U));\n}`,
+            simple: "Servait quand on testait le TD2 tout seul. Sépare dizaines (/ 10) et unités (% 10) pour toujours afficher 2 chiffres (ex. 00:01:09). Non appelé en mode FreeRTOS car Task_Mesure formate déjà la trame complète.",
+            oral: "« Diviser par 10 et prendre le modulo 10 garantit le format HH:MM:SS sur deux chiffres même avec une version allégée de PRINTF qui ne gère pas %02u. »"
+          }
+        ]
+      },
+      {
+        id: "td3",
+        tab: "TD3 (Capteur BMP280)",
+        filename: "source/td3_bmp280_interface.h & td3_bmp280_cuisine.c",
+        blocks: [
+          {
+            id: "td3-const",
+            label: "Registres & constantes BMP280 (td3_bmp280_interface.h & cuisine.c L15–29)",
+            origin: "td",
+            originText: "Datasheet Bosch BMP280 / TD3",
+            necessity: "OBLIGATOIRE (Exigence F-1)",
+            code: `#define BMP280_I2C_ADDRESS      (0x76U)   /* SDO relie a GND */\n#define BMP280_I2C_BASE         LPI2C1\n#define BMP280_I2C_BAUDRATE_HZ  (100000U) /* 100 kHz */\n\n#define BMP280_REG_ID           (0xD0U)   /* Registre d'identite -> doit valoir 0x58 */\n#define BMP280_CHIP_ID          (0x58U)\n#define BMP280_REG_CALIB_T1     (0x88U)   /* 6 octets d'usine : dig_T1, dig_T2, dig_T3 */\n#define BMP280_REG_STATUS       (0xF3U)   /* bit 0 = copie NVM, bit 3 = mesure en cours */\n#define BMP280_REG_CTRL_MEAS    (0xF4U)   /* Commande : 0x21 = Temp x1, Pression off, Forced */\n#define BMP280_REG_TEMP_MSB     (0xFAU)   /* 3 octets bruts (20 bits) de temperature */\n#define BMP280_CTRL_TEMP_FORCED (0x21U)\n\nstatic uint16_t g_digT1;\nstatic int16_t  g_digT2, g_digT3;\nstatic LPI2C_Type *g_base = NULL;\nstatic bool g_ready = false;`,
+            simple: "Toutes les adresses mémoire internes du capteur BMP280 (tirées de sa fiche technique Bosch) + les 3 variables globales privées (static) qui retiennent les constantes de calibration d'usine de TON capteur.",
+            oral: "« Chaque BMP280 a ses propres constantes d'usine dig_T1..T3 en mémoire interne (0x88..0x8D) : on les lit une seule fois dans BMP280_Init() puis on les garde en RAM. »"
+          },
+          {
+            id: "td3-helpers",
+            label: "Fonctions internes : Delay, ReadBytes, WriteByte, DecodeS16, ShiftRight (L32–102)",
+            origin: "ia",
+            originText: "Bas-niveau TD3 + adaptations SDK 2.5.0",
+            necessity: "OBLIGATOIRE",
+            code: `/* 1. Temporisation calibree sur la frequence CPU (SDK 2.5.0 sans SDK_DelayAtLeastUs) */\nstatic void BMP280_DelayMs(uint32_t ms) {\n    uint32_t loopsPerMs = CLOCK_GetCoreSysClkFreq() / 8000U;\n    if (loopsPerMs == 0U) loopsPerMs = 1000U;\n    for (uint32_t m = 0U; m < ms; m++)\n        for (volatile uint32_t i = 0U; i < loopsPerMs; i++) __asm volatile("nop");\n}\n\n/* 2. Lecture / ecriture I2C bloquante d'un registre du capteur 0x76 */\nstatic status_t BMP280_ReadBytes(LPI2C_Type *base, uint8_t reg, uint8_t *data, size_t count) {\n    lpi2c_master_transfer_t transfer = {0};\n    if ((base == NULL) || (data == NULL) || (count == 0U)) return kStatus_InvalidArgument;\n    transfer.slaveAddress = BMP280_I2C_ADDRESS; transfer.direction = kLPI2C_Read;\n    transfer.subaddress = reg; transfer.subaddressSize = 1U;\n    transfer.data = data; transfer.dataSize = count;\n    transfer.flags = kLPI2C_TransferDefaultFlag;\n    return LPI2C_MasterTransferBlocking(base, &transfer);\n}\n\nstatic status_t BMP280_WriteByte(LPI2C_Type *base, uint8_t reg, uint8_t value) {\n    lpi2c_master_transfer_t transfer = {0};\n    if (base == NULL) return kStatus_InvalidArgument;\n    transfer.slaveAddress = BMP280_I2C_ADDRESS; transfer.direction = kLPI2C_Write;\n    transfer.subaddress = reg; transfer.subaddressSize = 1U;\n    transfer.data = &value; transfer.dataSize = 1U;\n    transfer.flags = kLPI2C_TransferDefaultFlag;\n    return LPI2C_MasterTransferBlocking(base, &transfer);\n}\n\n/* 3. Reconstruction entier signe 16 bits (little-endian) et decalage arithmetique portable */\nstatic int16_t BMP280_DecodeS16(uint8_t low, uint8_t high) {\n    uint16_t value = (uint16_t)((uint16_t)low | ((uint16_t)high << 8));\n    int32_t signedValue = (value & 0x8000U) ? ((int32_t)value - 65536) : (int32_t)value;\n    return (int16_t)signedValue;\n}\nstatic int64_t BMP280_ShiftRight(int64_t value, unsigned int bits) {\n    int64_t divisor = (int64_t)1 << bits;\n    return (value >= 0) ? (value / divisor) : -((-value + divisor - 1) / divisor);\n}`,
+            simple: "Les 5 petits outils internes ('static' = cachés dans la cuisine) : faire une pause en ms, lire ou écrire des octets sur le bus I²C via LPI2C_MasterTransferBlocking, reconstruire un nombre négatif sur 2 octets, et diviser par une puissance de 2 même sur les températures négatives.",
+            oral: "« Ces fonctions static encapsulent les transactions LPI2C bloquantes (avec subaddress=registre) et assurent une arithmétique portable sur les valeurs signées. »"
+          },
+          {
+            id: "td3-bus",
+            label: "BMP280_InitBusI2C1() dans td3_bmp280_cuisine.c (lignes 104–136)",
+            origin: "ia",
+            originText: "Corrigé par l'IA (100 kHz + OpenDrain/PullUp)",
+            necessity: "OBLIGATOIRE (corrige 2 vrais bugs)",
+            code: `status_t BMP280_InitBusI2C1(void)\n{\n    lpi2c_master_config_t config;\n    uint32_t sourceClockHz;\n    const port_pin_config_t i2cPinConfig = {\n        kPORT_PullUp,               /* Rappel haut interne */\n        kPORT_FastSlewRate,\n        kPORT_PassiveFilterDisable,\n        kPORT_OpenDrainEnable,      /* Drain ouvert obligatoire sur bus I2C */\n        kPORT_LowDriveStrength,\n        kPORT_MuxAlt2,              /* ALT2 = LPI2C1_SCL / LPI2C1_SDA */\n        kPORT_UnlockRegister\n    };\n\n    CLOCK_EnableClock(kCLOCK_PortC);\n    PORT_SetPinConfig(PORTC, 1U, &i2cPinConfig); /* A5 / PTC1 -> LPI2C1_SCL */\n    PORT_SetPinConfig(PORTC, 2U, &i2cPinConfig); /* A4 / PTC2 -> LPI2C1_SDA */\n\n    CLOCK_DisableClock(kCLOCK_Lpi2c1);\n    CLOCK_SetIpSrc(kCLOCK_Lpi2c1, kCLOCK_IpSrcFircAsync);\n    sourceClockHz = CLOCK_GetIpFreq(kCLOCK_Lpi2c1);\n    if (sourceClockHz == 0U) return kStatus_Fail;\n\n    LPI2C_MasterGetDefaultConfig(&config);\n    config.baudRate_Hz = BMP280_I2C_BAUDRATE_HZ;\n    LPI2C_MasterInit(BMP280_I2C_BASE, &config, sourceClockHz);\n    return kStatus_Success;\n}`,
+            simple: "Allume le Port C, transforme les trous A5 (PTC1) et A4 (PTC2) en bus I²C (ALT2) avec drain ouvert + pull-up, branche l'horloge FIRC 48 MHz sur LPI2C1, et règle la vitesse du bus à 100 kHz.",
+            oral: "« PTC1/PTC2 sont multiplexées en ALT2 avec Open-Drain + Pull-Up, cadencées par FIRC Async 48 MHz pour obtenir 100 kHz sur LPI2C1. »"
+          },
+          {
+            id: "td3-init",
+            label: "BMP280_Init() dans td3_bmp280_cuisine.c (lignes 138–200)",
+            origin: "td",
+            originText: "Cœur TD3 (identification + calibration)",
+            necessity: "OBLIGATOIRE (Exigence F-1)",
+            code: `status_t BMP280_Init(LPI2C_Type *base)\n{\n    uint8_t chipId = 0U, calibration[6] = {0}, sensorStatus = 0U;\n    status_t status;\n    g_ready = false; g_base = NULL;\n    if (base == NULL) return kStatus_InvalidArgument;\n\n    /* 1. Verifier que le capteur repond bien 0x58 au registre 0xD0 */\n    status = BMP280_ReadBytes(base, BMP280_REG_ID, &chipId, 1U);\n    if (status != kStatus_Success) return status;\n    if (chipId != BMP280_CHIP_ID) return kStatus_Fail;\n\n    /* 2. Attendre fin de copie NVM interne (bit 0 de 0xF3 == 0, max 20 ms) */\n    for (unsigned int attempt = 0U; attempt < 20U; attempt++) {\n        status = BMP280_ReadBytes(base, BMP280_REG_STATUS, &sensorStatus, 1U);\n        if (status != kStatus_Success) return status;\n        if ((sensorStatus & 0x01U) == 0U) break;\n        if (attempt == 19U) return kStatus_Timeout;\n        BMP280_DelayMs(1U);\n    }\n\n    /* 3. Lire les 6 octets de calibration usine (0x88..0x8D) */\n    status = BMP280_ReadBytes(base, BMP280_REG_CALIB_T1, calibration, sizeof(calibration));\n    if (status != kStatus_Success) return status;\n\n    g_digT1 = (uint16_t)((uint16_t)calibration[0] | ((uint16_t)calibration[1] << 8));\n    g_digT2 = BMP280_DecodeS16(calibration[2], calibration[3]);\n    g_digT3 = BMP280_DecodeS16(calibration[4], calibration[5]);\n    if ((g_digT1 == 0U) || (g_digT1 == 0xFFFFU)) return kStatus_Fail;\n\n    g_base = base; g_ready = true;\n    return kStatus_Success;\n}`,
+            simple: "1) Demande sa carte d'identité au capteur (Chip ID doit valoir 0x58). 2) Attend que le capteur ait fini de copier sa mémoire interne (max 20 essais). 3) Lit les 6 octets de calibration d'usine pour construire dig_T1, dig_T2 et dig_T3. 4) Marque le capteur prêt (g_ready = true).",
+            oral: "« Avant toute mesure, BMP280_Init() vérifie le Chip ID 0x58, attend la fin de copie NVM avec un délai borné, puis charge dig_T1..T3 en vérifiant que dig_T1 n'est ni 0 ni 0xFFFF. »"
+          },
+          {
+            id: "td3-read",
+            label: "BMP280_ReadTemperatureCentiC() dans td3_bmp280_cuisine.c (lignes 202–265)",
+            origin: "td",
+            originText: "Cœur TD3 + formule Bosch 64 bits",
+            necessity: "OBLIGATOIRE (Exigence F-1 & T-6)",
+            code: `status_t BMP280_ReadTemperatureCentiC(LPI2C_Type *base, int32_t *centiC)\n{\n    uint8_t raw[3] = {0}, sensorStatus = 0U;\n    int32_t adcT;\n    int64_t delta, x1, x2, tFine;\n    status_t status;\n\n    if ((base == NULL) || (centiC == NULL)) return kStatus_InvalidArgument;\n    if ((!g_ready) || (base != g_base)) return kStatus_Fail;\n\n    /* 1. Declencher 1 mesure en mode Forced (0x21 dans 0xF4) */\n    status = BMP280_WriteByte(base, BMP280_REG_CTRL_MEAS, BMP280_CTRL_TEMP_FORCED);\n    if (status != kStatus_Success) return status;\n\n    /* 2. Pause 10 ms puis attente bornee que bit 3 (measuring) repasse a 0 */\n    BMP280_DelayMs(10U);\n    for (unsigned int attempt = 0U; attempt < 20U; attempt++) {\n        status = BMP280_ReadBytes(base, BMP280_REG_STATUS, &sensorStatus, 1U);\n        if (status != kStatus_Success) return status;\n        if ((sensorStatus & 0x08U) == 0U) break;\n        if (attempt == 19U) return kStatus_Timeout;\n        BMP280_DelayMs(1U);\n    }\n\n    /* 3. Lire 3 octets (0xFA..0xFC) et assembler le mot brut 20 bits adcT */\n    status = BMP280_ReadBytes(base, BMP280_REG_TEMP_MSB, raw, sizeof(raw));\n    if (status != kStatus_Success) return status;\n    adcT = (int32_t)(((uint32_t)raw[0] << 12) | ((uint32_t)raw[1] << 4) | ((uint32_t)raw[2] >> 4));\n    if (adcT == 0x80000) return kStatus_Fail;\n\n    /* 4. Formule de compensation Bosch 64 bits -> centiemes de deg C (sans float) */\n    x1    = BMP280_ShiftRight(((int64_t)(adcT >> 3) - ((int64_t)g_digT1 * 2)) * g_digT2, 11U);\n    delta = (int64_t)(adcT >> 4) - g_digT1;\n    x2    = BMP280_ShiftRight(BMP280_ShiftRight(delta * delta, 12U) * g_digT3, 14U);\n    tFine = x1 + x2;\n\n    *centiC = (int32_t)BMP280_ShiftRight(tFine * 5 + 128, 8U);\n    return kStatus_Success;\n}`,
+            simple: "1) Réveille le BMP280 pour une seule mesure (mode Forced = 0x21). 2) Attend 10 ms puis vérifie que le bit 'measuring' vaut 0. 3) Lit 3 octets bruts et les colle en un nombre 20 bits (adcT). 4) Applique la formule officielle Bosch en entiers 64 bits pour obtenir la température en centièmes de °C (ex. 2508 = 25,08 °C). En cas d'erreur, *centiC n'est jamais touché !",
+            oral: "« On travaille en entiers 64 bits pour produire des centièmes de °C sans FPU (Cortex-M0+), et en cas d'erreur I²C on retourne le code sans modifier *centiC. »"
+          },
+          {
+            id: "td3-scan",
+            label: "BMP280_PrintTemperature() & BMP280_ScanBusI2C() (lignes 267–309)",
+            origin: "opt",
+            originText: "Outils ajoutés (ancien TD3 + diagnostic I²C)",
+            necessity: "FACULTATIF (le scan tourne seulement si l'init échoue)",
+            code: `void BMP280_PrintTemperature(int32_t centiC) {\n    uint32_t magnitude = (uint32_t)((centiC < 0) ? -(int64_t)centiC : (int64_t)centiC);\n    PRINTF("%s%u.%u%u deg C", (centiC < 0) ? "-" : "",\n           (unsigned int)(magnitude / 100U),\n           (unsigned int)((magnitude / 10U) % 10U),\n           (unsigned int)(magnitude % 10U));\n}\n\nvoid BMP280_ScanBusI2C(LPI2C_Type *base) {\n    unsigned int found = 0U;\n    PRINTF("Scan I2C (LPI2C1) : ");\n    for (uint8_t addr = 0x08U; addr <= 0x77U; addr++) {\n        lpi2c_master_transfer_t t = {0}; uint8_t dummy = 0U;\n        t.slaveAddress = addr; t.direction = kLPI2C_Read;\n        t.subaddress = 0xD0U; t.subaddressSize = 1U;\n        t.data = &dummy; t.dataSize = 1U; t.flags = kLPI2C_TransferDefaultFlag;\n        if (LPI2C_MasterTransferBlocking(base, &t) == kStatus_Success) {\n            PRINTF("0x%X(ID=0x%X) ", (unsigned int)addr, (unsigned int)dummy);\n            found++;\n        }\n    }\n    PRINTF(found == 0U ? "aucun capteur detecte.\\r\\n" : "\\r\\n");\n}`,
+            simple: "BMP280_PrintTemperature servait au TD3 seul (non appelé en mode FreeRTOS). BMP280_ScanBusI2C teste toutes les adresses 0x08..0x77 uniquement si BMP280_Init échoue, ce qui nous a permis de voir tout de suite un fil mal branché lors du test status=902.",
+            oral: "« Le scan I²C n'est appelé que sur échec d'identification au démarrage, pour distinguer une mauvaise adresse (0x77) d'un défaut de câblage. »"
+          }
+        ]
+      },
+      {
+        id: "td4",
+        tab: "TD4 (Radio XBee)",
+        filename: "source/td4_config.h & td4_xbee_cuisine.c",
+        blocks: [
+          {
+            id: "td4-cfg",
+            label: "Vitesse UART dans td4_config.h (lignes 12–20)",
+            origin: "td",
+            originText: "TD4 (aligné avec XCTU BD=115200)",
+            necessity: "OBLIGATOIRE (Exigence F-3)",
+            code: `#define TD4_MODE_XBEE 1        /* 1 = Emetteur (FRDM -> XCTU) */\n#define XBEE_BAUDRATE (115200U) /* Doit correspondre exactement a BD dans XCTU */`,
+            simple: "Définit la vitesse série 115200 bits/seconde entre la carte FRDM-KL28Z et le module XBee A. Si XCTU est réglé sur une autre vitesse (ex. 9600), la radio reçoit du charabia.",
+            oral: "« XBEE_BAUDRATE vaut 115200 bauds, identique au paramètre BD configuré dans XCTU sur les deux modules XBee en mode transparent AP=0. »"
+          },
+          {
+            id: "td4-init",
+            label: "XBEE_UART_Init() dans td4_xbee_cuisine.c (lignes 15–41)",
+            origin: "td",
+            originText: "TD4 corrigé pour KL28Z (LPUART2 au lieu de UART2)",
+            necessity: "OBLIGATOIRE (Exigence F-3)",
+            code: `status_t XBEE_UART_Init(void)\n{\n    lpuart_config_t config;\n    uint32_t sourceClockHz;\n\n    CLOCK_EnableClock(kCLOCK_PortD);\n    PORT_SetPinMux(PORTD, 2U, kPORT_MuxAlt3); /* D11 / PTD2 -> LPUART2_RX */\n    PORT_SetPinMux(PORTD, 3U, kPORT_MuxAlt3); /* D12 / PTD3 -> LPUART2_TX */\n\n    /* Selection de l'horloge FIRC Async (48 MHz) pour LPUART2. */\n    CLOCK_DisableClock(kCLOCK_Lpuart2);\n    CLOCK_SetIpSrc(kCLOCK_Lpuart2, kCLOCK_IpSrcFircAsync);\n    sourceClockHz = CLOCK_GetIpFreq(kCLOCK_Lpuart2);\n    if (sourceClockHz == 0U)\n    {\n        return kStatus_Fail;\n    }\n\n    LPUART_GetDefaultConfig(&config);\n    config.baudRate_Bps  = XBEE_BAUDRATE;\n    config.parityMode    = kLPUART_ParityDisabled;\n    config.stopBitCount  = kLPUART_OneStopBit;\n    config.enableTx      = true;\n    config.enableRx      = true;\n\n    return LPUART_Init(LPUART2, &config, sourceClockHz);\n}`,
+            simple: "1) Allume le Port D. 2) Met D11 (PTD2) en RX et D12 (PTD3) en TX (mode ALT3). 3) Branche l'horloge FIRC 48 MHz sur LPUART2. 4) Configure le format 115200 bauds, sans parité, 1 bit de stop (8-N-1) et active l'émission/réception.",
+            oral: "« Le MKL28Z dispose de LPUART (fsl_lpuart.h), pas d'UART classique : on utilise LPUART2 sur PTD2/PTD3 en ALT3 à 115200 8-N-1 sans interférer avec la console OpenSDA sur LPUART0. »"
+          },
+          {
+            id: "td4-send",
+            label: "XBEE_UART_SendString() & XBEE_UART_ReadByte() (lignes 43–59)",
+            origin: "td",
+            originText: "100 % TD4",
+            necessity: "OBLIGATOIRE (SendString) / FACULTATIF (ReadByte)",
+            code: `void XBEE_UART_SendString(const char *text)\n{\n    if (text != NULL)\n    {\n        LPUART_WriteBlocking(LPUART2, (const uint8_t *)text, strlen(text));\n    }\n}\n\nstatus_t XBEE_UART_ReadByte(uint8_t *data)\n{\n    if (data == NULL)\n    {\n        return kStatus_InvalidArgument;\n    }\n\n    return LPUART_ReadBlocking(LPUART2, data, 1U);\n}`,
+            simple: "SendString envoie tous les octets de la chaîne 'trame' sur la broche TX (D12) vers XBee A, qui les transmet par radio à XBee B (en mode transparent AP=0). ReadByte permettrait de lire un octet reçu, mais la station finale n'a besoin que d'émettre.",
+            oral: "« La fin de LPUART_WriteBlocking() prouve uniquement la remise locale à XBee A sur LPUART2 ; la preuve de transmission radio se valide sur XBee B dans XCTU. »"
+          }
+        ]
+      }
+    ];
+
+    const IDE_ZONES = {
+      topbar: {
+        title: "Barre du haut (Menus + Contrôles Debug)",
+        items: [
+          "▶ (F8 / Resume) : démarre le programme quand il est arrêté sur la ligne verte au début de main().",
+          "⏸ (Suspend) : met le microcontrôleur en pause — OBLIGATOIRE avant de regarder la Task List FreeRTOS !",
+          "■ (Terminate) : arrête la session Debug proprement.",
+          "Menu RTOS → FreeRTOS → Task List : ouvre le tableau des 3 tâches (Task_LED, Task_Mesure, IDLE)."
+        ]
+      },
+      explorer: {
+        title: "Project Explorer (panneau gauche)",
+        items: [
+          "Seul le dossier source/ contient TON code (chef_projet.c, td1..td5_*, FreeRTOSConfig.h).",
+          "Laisse tous les autres dossiers (amazon-freertos, drivers, board, CMSIS…) fermés — ce sont les moteurs NXP.",
+          "F5 (Refresh) : rafraîchit la liste si des fichiers ont été modifiés."
+        ]
+      },
+      editor: {
+        title: "Éditeur de code (fenêtre centrale)",
+        items: [
+          "C'est ICI que tu changes #define ACTIVER_BMP280 ou ACTIVER_XBEE (0 ↔ 1), puis Ctrl+S.",
+          "Un bloc grisé veut dire qu'un #if est à 0 (ignoré à la compilation).",
+          "Si tout disparaît en plein écran : double-clique simplement sur le titre de l'onglet chef_projet.c !"
+        ]
+      },
+      quickstart: {
+        title: "Quickstart Panel (bas-gauche)",
+        items: [
+          "Vérifie toujours en haut qu'il affiche : Project: Projet C [Debug].",
+          "Build / Clean : compile le code et affiche 0 errors dans la Console.",
+          "Debug (ou Terminate, Build and Debug) : compile + flashe dans la Flash de la carte rouge."
+        ]
+      },
+      bottom: {
+        title: "Console vs Terminal vs Task List (bas-centre)",
+        items: [
+          "Console : montre uniquement le résultat du Build (0 errors, Flash %, SRAM %).",
+          "Terminal (COM3, 115200-8-N-1) : montre ce que ta carte rouge envoie par USB (Chip ID 0x58, horloge, température).",
+          "Task List : montre Task_LED, Task_Mesure et IDLE quand tu cliques sur Pause (⏸)."
+        ]
+      }
+    };
+
+    let activeFileId = "chef";
+    let activeBlockId = "chef-switches";
+    let activeIdeZone = "editor";
+
+    function originBadge(origin) {
+      if (origin === "td") return "border-[var(--success)] text-[var(--success)]";
+      if (origin === "ia") return "border-[var(--primary)] text-[var(--primary)]";
+      return "border-[var(--warning)] text-[var(--warning)]";
+    }
+
+    function renderFileTabs() {
+      document.getElementById("file-tabs").innerHTML = FILES.map(f => `
+        <button onclick="selectFile('${f.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          f.id === activeFileId
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"
+        }">${f.tab}</button>
+      `).join("");
+    }
+
+    function renderCodeBlocks() {
+      const file = FILES.find(f => f.id === activeFileId);
+      document.getElementById("active-filename").textContent = file.filename;
+
+      document.getElementById("code-blocks").innerHTML = file.blocks.map(b => {
+        const isSel = b.id === activeBlockId;
+        const leftBar = b.origin === "td" ? "border-l-4 border-l-[var(--success)]"
+                      : b.origin === "ia" ? "border-l-4 border-l-[var(--primary)]"
+                      : "border-l-4 border-l-[var(--warning)]";
+        return `
+          <button onclick="selectBlock('${b.id}')" class="w-full text-left p-3 rounded-lg border transition-colors ${leftBar} ${
+            isSel ? "border-[var(--primary)] bg-[var(--secondary)]" : "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]"
+          }">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold">${b.label}</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold border ${originBadge(b.origin)}">${b.originText}</span>
+            </div>
+            <pre class="text-xs font-mono overflow-x-auto text-[var(--muted-foreground)] leading-relaxed">${b.code.replace(/</g, "&lt;")}</pre>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderInspector() {
+      const file = FILES.find(f => f.id === activeFileId);
+      const b = file.blocks.find(x => x.id === activeBlockId) || file.blocks[0];
+      document.getElementById("block-inspector").innerHTML = `
+        <div class="space-y-2 pb-3 border-b border-[var(--border)]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${originBadge(b.origin)}">${b.originText}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)]">${b.necessity}</span>
+          </div>
+          <h3 class="text-base font-bold">${b.label}</h3>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">En français simple : ce que ça fait</div>
+          <p class="text-sm leading-relaxed">${b.simple}</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)] space-y-1">
+          <div class="text-xs font-bold text-[var(--primary)]">Phrase prête pour l'oral devant le prof :</div>
+          <p class="text-xs sm:text-sm italic leading-relaxed">${b.oral}</p>
+        </div>
+      `;
+    }
+
+    function selectFile(id) {
+      activeFileId = id;
+      activeBlockId = FILES.find(f => f.id === id).blocks[0].id;
+      renderFileTabs();
+      renderCodeBlocks();
+      renderInspector();
+    }
+
+    function selectBlock(id) {
+      activeBlockId = id;
+      renderCodeBlocks();
+      renderInspector();
+    }
+
+    function selectIdeZone(zone) {
+      activeIdeZone = zone;
+      document.querySelectorAll(".ide-zone").forEach(el => {
+        el.classList.toggle("border-[var(--primary)]", el.id === `ide-${zone}`);
+        el.classList.toggle("bg-[var(--secondary)]", el.id === `ide-${zone}`);
+      });
+      const z = IDE_ZONES[zone];
+      document.getElementById("ide-detail").innerHTML = `
+        <h3 class="text-base font-bold text-[var(--primary)] mb-3">${z.title}</h3>
+        <ul class="list-disc pl-4 space-y-2 text-xs sm:text-sm leading-relaxed">
+          ${z.items.map(i => `<li>${i}</li>`).join("")}
+        </ul>
+      `;
+    }
+
+    function switchTopView(v) {
+      document.getElementById("view-code").classList.toggle("hidden", v !== "code");
+      document.getElementById("view-ide").classList.toggle("hidden", v !== "ide");
+      document.getElementById("view-code-btn").className = (v === "code")
+        ? "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+      document.getElementById("view-ide-btn").className = (v === "ide")
+        ? "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+    }
+
+    renderFileTabs();
+    renderCodeBlocks();
+    renderInspector();
+    selectIdeZone("editor");
+  </script>
+</body>
+</html>

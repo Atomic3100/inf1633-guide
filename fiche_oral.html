@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiche Oral &amp; Quiz Gemini — INF1633</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <script>
+    (function() {
+      const saved = localStorage.getItem('inf1633_theme');
+      if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('inf1633_theme', isDark ? 'dark' : 'light');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = document.documentElement.classList.contains('dark') ? '☀️ Clair' : '🌙 Sombre';
+    });
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <nav class="sticky top-0 z-50 mb-4 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-3 sm:px-6 py-2.5 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">💻 Guide du Code</a><a href="workspace_dashboard.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">📊 Dashboard Projet</a><a href="cablage_frdm_kl28z.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">🔴 Câblage BMP280</a><a href="cablage_td4_xbee.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">📡 Câblage XBee</a><a href="fiche_oral.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">🎓 Fiche Oral & Gemini</a>
+      </div>
+      <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] whitespace-nowrap shrink-0">🌙 Sombre</button>
+    </div>
+  </nav>
+  <div class="max-w-4xl mx-auto space-y-5">
+
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Révision Mobile</span>
+        <span class="text-xs text-[var(--muted-foreground)]">INF1633 • FRDM-KL28Z • FreeRTOS</span>
+      </div>
+      <h1 class="text-lg sm:text-xl font-bold">Fiche Oral &amp; Export vers l'app Gemini</h1>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        Clique sur le bouton ci-dessous pour copier tout le contexte de ton projet + le mode « Prof Quiz », puis colle-le dans l'app <strong>Gemini</strong> sur ton téléphone pour réviser à la voix ou par texte !
+      </p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button id="copy-btn" onclick="copyForGemini()" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          📋 Copier le prompt complet pour Gemini
+        </button>
+        <a href="revision_gemini_inf1633.md" download class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          ⬇️ Télécharger (.md)
+        </a>
+      </div>
+      <div id="copy-status" class="text-xs font-medium text-[var(--success)] hidden">✅ Copié ! Ouvre ton app Gemini et fais « Coller ».</div>
+    </header>
+
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-sm sm:text-base font-bold">⚡ Cartes-mémoire rapides (clique une question pour voir la réponse)</h2>
+      <div id="cards" class="space-y-2.5"></div>
+    </section>
+
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2">
+      <h2 class="text-sm sm:text-base font-bold">📋 Texte complet copié pour Gemini</h2>
+      <pre id="raw-md" class="text-xs font-mono whitespace-pre-wrap bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 max-h-96 overflow-y-auto"></pre>
+    </section>
+
+  </div>
+  <script>
+    const MD_TEXT = "# Fiche de R\u00e9vision INF1633 \u2014 Projet Int\u00e9grateur (FRDM-KL28Z)\n\n> **Instruction pour Gemini (mode r\u00e9vision orale) :**\n> Tu es un professeur bienveillant d'INF1633 (syst\u00e8mes embarqu\u00e9s en C, UQO). Je pr\u00e9pare mon examen / ma pr\u00e9sentation orale sur mon projet de mini station environnementale connect\u00e9e (FRDM-KL28Z + RTC + BMP280 + XBee + FreeRTOS).\n> Utilise les informations ci-dessous pour me poser des questions courtes, une ou deux \u00e0 la fois, corriger mes r\u00e9ponses avec des analogies simples, et v\u00e9rifier que je comprends chaque fichier et chaque branchement. Ne rajoute rien hors du cahier des charges.\n\n---\n\n## 1. Vue d'ensemble du projet\n- **Carte** : NXP **FRDM-KL28Z** (microcontr\u00f4leur `MKL28Z512VLL7`, ARM Cortex-M0+ sans FPU, 512 Ko Flash, 128 Ko SRAM, CPU \u00e0 `96 MHz`).\n- **But** : Mini station environnementale connect\u00e9e sous **FreeRTOS** :\n  - **TD1** : Initialisation carte, horloges (`96 MHz`, `FIRC 48 MHz`, `32,768 kHz`), console USB OpenSDA (`LPUART0`, `115200 8-N-1`), LED rouge (`PTE29`), gestion d'erreur fatale (`APP_Fatal`).\n  - **TD2** : Horloge mat\u00e9rielle interne **RTC** (`32,768 kHz`, driver `fsl_rtc`) pour l'horodatage `[HH:MM:SS]`.\n  - **TD3** : Capteur de temp\u00e9rature **BMP280** sur bus **I\u00b2C** (`LPI2C1`, `100 kHz`, adresse `0x76` avec `SDO=GND`, Chip ID `0x58`).\n  - **TD4** : Transmission radio **XBee** en mode transparent (`AP=0`, `CH=B`, `ID=37`, `BD=115200`) sur **`LPUART2`** (`D11/PTD2=RX`, `D12/PTD3=TX`).\n  - **TD5** : **FreeRTOS** avec exactement **2 t\u00e2ches applicatives** (`Task_LED` toutes les `500 ms` + `Task_Mesure` toutes les `5 s`) + t\u00e2che noyau **`IDLE`**. Aucun mutex, aucune queue, aucun s\u00e9maphore requis car seule `Task_Mesure` acc\u00e8de \u00e0 la RTC, au BMP280, \u00e0 `PRINTF` et \u00e0 `LPUART2`.\n\n---\n\n## 2. Organisation des fichiers (`Projet C/source/`)\n- **`chef_projet.c`** : `main()` (initialise TD1 \u2192 TD2 \u2192 TD3 \u2192 TD4 une seule fois, puis cr\u00e9e `Task_LED` et `Task_Mesure` et lance `vTaskStartScheduler()`) + code des 2 t\u00e2ches.\n- **`td1_outil.h`** : Bo\u00eete \u00e0 outils mat\u00e9rielle commune :\n  - `APP_InitBoard()` : `BOARD_InitBootPins()` (active `PTB16/PTB17` pour le c\u00e2ble USB OpenSDA), `BOARD_InitBootClocks()` (`96 MHz` + `48 MHz` + `32,768 kHz`), `BOARD_InitBootPeripherals()` (vide car on configure nos p\u00e9riph\u00e9riques en C), `BOARD_InitDebugConsole()` (`PRINTF` sur `LPUART0`).\n  - `APP_InitRedLED()` : 1) `CLOCK_EnableClock(kCLOCK_PortE)` (allume le \u00ab disjoncteur \u00bb du Port E, sinon HardFault), 2) `PORT_SetPinMux(..., kPORT_MuxAsGpio)` (r\u00f4le GPIO), 3) `LED_RED_INIT(LOGIC_LED_OFF)` (sortie \u00e9teinte au d\u00e9marrage).\n  - `APP_Fatal(msg)` : affiche `ERREUR : ...` puis boucle infinie vide `for (;;)` pour figer la carte en \u00e9tat s\u00fbr (en embarqu\u00e9, il n'y a pas d'OS Windows o\u00f9 retourner).\n- **`td1_interface.h` / `td1_cuisine.c`** : S\u00e9paration interface (`.h` = le menu) / impl\u00e9mentation (`.c` = la cuisine) avec `AfficherSeparateur()`.\n- **`td2_config.h` / `td2_rtc_interface.h` / `td2_rtc_cuisine.c`** :\n  - `RTC_App_Init()` : `RTC_GetDefaultConfig` (options usine du driver NXP) \u2192 `RTC_Init` \u2192 `RTC_SetClockSource` \u2192 `RTC_StopTimer` (obligatoire avant d'\u00e9crire une heure) \u2192 `RTC_SetDatetime` (v\u00e9rifie la validit\u00e9 : `hour < 24`, sinon erreur) \u2192 `RTC_StartTimer`.\n  - `RTC_App_GetTime(&date)` : lit l'heure **sans jamais arr\u00eater le compteur**. On passe `&date` (l'adresse en RAM) \u00e0 un pointeur `rtc_datetime_t *date` pour modifier la vraie variable et pas une photocopie.\n  - Affichage `/ 10U` et `% 10U` : force toujours 2 chiffres (`00:01:09`) m\u00eame si `PRINTF` ne g\u00e8re pas `%02u`.\n- **`td3_bmp280_interface.h` / `td3_bmp280_cuisine.c`** :\n  - `BMP280_InitBusI2C1()` : allume Port C, met `A5/PTC1` (`SCL`) et `A4/PTC2` (`SDA`) en `ALT2` avec **`kPORT_OpenDrainEnable`** (personne ne pousse `3,3 V`, \u00e9vite les courts-circuits) + **`kPORT_PullUp`** (ressort interne vers `3,3 V`), horloge `FIRC Async 48 MHz`, vitesse **`100 kHz`**.\n  - `BMP280_Init()` : v\u00e9rifie Chip ID `0xD0 == 0x58`, attend la fin de copie NVM interne (bit 0 de `0xF3 == 0`, timeout born\u00e9 `20 ms`), lit les 6 octets de calibration d'usine `dig_T1..T3` (`0x88..0x8D`).\n  - `BMP280_ReadTemperatureCentiC(LPI2C1, &centiC)` : \u00e9crit `0x21` dans `0xF4` (mode *Forced* = 1 mesure puis sommeil), attend `10 ms` + polling born\u00e9 du bit 3 (`measuring`) de `0xF3`, lit 3 octets (`0xFA..0xFC`) \u2192 mot brut 20 bits `adcT` \u2192 formule Bosch en **entiers 64 bits** (pas de `float` car Cortex-M0+ sans FPU) \u2192 r\u00e9sultat en centi\u00e8mes de \u00b0C (ex. `2435` = `24,35 \u00b0C`). En cas d'erreur, `*centiC` n'est pas modifi\u00e9.\n  - `BMP280_DelayMs()` : remplace `SDK_DelayAtLeastUs` (absent du SDK 2.5.0), calibr\u00e9 sur `CLOCK_GetCoreSysClkFreq()`.\n- **`td4_config.h` / `td4_xbee_interface.h` / `td4_xbee_cuisine.c`** :\n  - `XBEE_UART_Init()` : Port D, `D11/PTD2` (`RX` \u2190 `DOUT`) et `D12/PTD3` (`TX` \u2192 `DIN`) en `ALT3`, horloge `FIRC Async 48 MHz`, **`LPUART2`** \u00e0 `115200 8-N-1` (le MKL28Z a des `LPUART`, pas d'`UART` classique).\n  - `XBEE_UART_SendString(trame)` : appelle `LPUART_WriteBlocking(LPUART2, ...)` pour remettre la trame \u00e0 XBee A. La fin de cet appel prouve la remise locale ; la livraison radio se v\u00e9rifie dans XCTU sur XBee B.\n- **`td5_config.h` & `FreeRTOSConfig.h`** :\n  - `TD5_PERIODE_LED_MS = 500U`, `TD5_PERIODE_MESURE_MS = 5000U`, `TD5_STACK_LED = 256U` (1024 octets), `TD5_STACK_MESURE = 384U` (1536 octets), `TD5_TASK_PRIORITY = 1U`.\n  - `configUSE_TIMERS = 0` pour que `RTOS \u2192 FreeRTOS \u2192 Task List` affiche uniquement `Task_LED`, `Task_Mesure` et `IDLE`.\n\n---\n\n## 3. C\u00e2blage r\u00e9el (USB en HAUT sur la FRDM-KL28Z)\n- **BMP280 (I\u00b2C1, adresse `0x76`)** :\n  - `VCC` \u2192 `3.3V` (`J3 pin 8`)\n  - `GND` \u2192 `GND` (`J3 pin 12 ou 14`)\n  - `SCL` \u2192 `A5 / PTC1` (`J4 pin 12`, ext\u00e9rieur)\n  - `SDA` \u2192 `A4 / PTC2` (`J4 pin 10`, ext\u00e9rieur)\n  - `CSB` \u2192 `3.3V` (force mode I\u00b2C)\n  - `SDO` \u2192 `GND` (fixe adresse `0x76`)\n- **XBee A (LPUART2, mode transparent `AP=0`)** :\n  - `VCC` \u2192 `3.3V` (partag\u00e9 via breadboard)\n  - `GND` \u2192 `GND`\n  - `DOUT` (TX du XBee) \u2192 `D11 / PTD2` (`J2 pin 8`, RX de la FRDM)\n  - `DIN` (RX du XBee) \u2192 `D12 / PTD3` (`J2 pin 10`, TX de la FRDM)\n- **R\u00e9glages XCTU (sur XBee A et XBee B)** : `AP=0`, `CH=B`, `ID=37`, `BD=115200`, `DH/DL` crois\u00e9s vers `SH/SL` de l'autre module, puis cliquer **Write**.\n\n---\n\n## 4. Robustesse (Exigence T-6) \u2014 Question classique d'oral\n- **Capteur d\u00e9branch\u00e9 au d\u00e9marrage (`main()`)** : `LPI2C` retourne `status = 902` (`kStatus_LPI2C_Nak`) \u2192 `main()` affiche le code + lance le scan I\u00b2C + appelle `APP_Fatal()` \u2192 **l'ordonnanceur FreeRTOS ne d\u00e9marre PAS**.\n- **Capteur d\u00e9branch\u00e9 en plein vol (`Task_Mesure`)** : la station continue de tourner (LED clignote, RTC avance), aucune fausse temp\u00e9rature n'est g\u00e9n\u00e9r\u00e9e, la trame devient `[HH:MM:SS] #N ERR_BMP280=902`.\n- **Heure RTC invalide (`TD2_START_HOUR = 30U`)** : `RTC_SetDatetime()` retourne `kStatus_InvalidArgument` \u2192 `APP_Fatal()` avant FreeRTOS.\n";
+    document.getElementById('raw-md').textContent = MD_TEXT;
+
+    async function copyForGemini() {
+      try {
+        await navigator.clipboard.writeText(MD_TEXT);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = MD_TEXT;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      const st = document.getElementById('copy-status');
+      st.classList.remove('hidden');
+      setTimeout(() => st.classList.add('hidden'), 4000);
+    }
+
+    const QA = [
+      {
+        q: "TD1 — Pourquoi CLOCK_EnableClock(kCLOCK_PortE) avant d'allumer la LED rouge ?",
+        a: "Sur Kinetis, les ports sont coupés par défaut pour économiser l'énergie. CLOCK_EnableClock est le « disjoncteur » du Port E : sans lui, accéder aux registres de PTE29 déclenche un HardFault."
+      },
+      {
+        q: "TD1 — Pourquoi une boucle infinie vide for (;;) dans APP_Fatal() ?",
+        a: "En embarqué il n'y a pas d'OS Windows où retourner. La boucle vide fige volontairement la carte dans un état sûr après avoir affiché l'erreur, pour empêcher FreeRTOS de démarrer avec un capteur absent."
+      },
+      {
+        q: "TD2 — Est-ce que RTC_App_GetTime() arrête l'horloge ? Et pourquoi &date ?",
+        a: "NON : on arrête le compteur (RTC_StopTimer) une seule fois dans RTC_App_Init pour régler l'heure, jamais pour lire. On passe &date (son adresse en RAM) à un pointeur *date pour modifier la vraie variable et pas une photocopie."
+      },
+      {
+        q: "TD2 — Que se passe-t-il si TD2_START_HOUR vaut 30U ?",
+        a: "RTC_SetDatetime() vérifie que hour < 24, renvoie kStatus_InvalidArgument, main() appelle APP_Fatal() et FreeRTOS ne démarre pas."
+      },
+      {
+        q: "TD3 — À quoi servent Open-Drain + Pull-Up sur le bus I²C (A4/A5) ?",
+        a: "Sur SDA, maître et esclave partagent le même fil. En Open-Drain, personne ne pousse 3,3 V (zéro court-circuit), ils tirent seulement vers 0 V. Le Pull-Up agit comme un ressort qui remonte le fil à 3,3 V au repos."
+      },
+      {
+        q: "TD3 — Pourquoi des entiers (centièmes de °C) et dig_T1..T3 au lieu d'un float ?",
+        a: "Le BMP280 donne un nombre brut 20 bits (adcT). Les 3 correcteurs usine dig_T1..T3 de Bosch permettent de le convertir en vraie température. On calcule en entiers 64 bits sans float car le Cortex-M0+ n'a pas de FPU."
+      },
+      {
+        q: "TD3 / T-6 — Capteur débranché au démarrage vs en plein fonctionnement ?",
+        a: "Au démarrage (main) : status=902 (NACK) → APP_Fatal(), FreeRTOS ne démarre PAS. En plein vol (Task_Mesure) : la station continue (LED + RTC) et envoie ERR_BMP280=902 sans jamais inventer de fausse température."
+      },
+      {
+        q: "TD4 — Quels réglages XCTU et quels fils pour XBee A ?",
+        a: "XCTU sur les 2 radios : AP=0 (Transparent), CH=B, ID=37, BD=115200, DH/DL croisés + Write. Fils croisés sur LPUART2 : DOUT (TX XBee) → D11/PTD2 (RX FRDM) et DIN (RX XBee) ← D12/PTD3 (TX FRDM), plus 3.3V et GND."
+      },
+      {
+        q: "TD5 — Quel est le rôle de l'ordonnanceur FreeRTOS et pourquoi pas de mutex ?",
+        a: "L'ordonnanceur partage le CPU unique entre Task_LED (500 ms), Task_Mesure (5 s) et IDLE dès qu'une tâche appelle vTaskDelay(). Pas besoin de mutex ni de queue car seule Task_Mesure touche à la RTC, au BMP280, à PRINTF et au XBee."
+      }
+    ];
+
+    const container = document.getElementById('cards');
+    QA.forEach((item, i) => {
+      const d = document.createElement('details');
+      d.className = "rounded-lg border border-[var(--border)] bg-[var(--background)] p-3";
+      d.innerHTML = `<summary class="cursor-pointer font-semibold text-xs sm:text-sm">${i+1}. ${item.q}</summary><p class="mt-2 text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${item.a}</p>`;
+      container.appendChild(d);
+    });
+  </script>
+</body>
+</html>

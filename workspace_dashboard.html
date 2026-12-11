@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace Visuel — Projet C (FRDM-KL28Z)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <script>
+    (function() {
+      const saved = localStorage.getItem('inf1633_theme');
+      if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('inf1633_theme', isDark ? 'dark' : 'light');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = document.documentElement.classList.contains('dark') ? '☀️ Clair' : '🌙 Sombre';
+    });
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <nav class="sticky top-0 z-50 mb-4 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-3 sm:px-6 py-2.5 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">💻 Guide du Code</a><a href="workspace_dashboard.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">📊 Dashboard Projet</a><a href="cablage_frdm_kl28z.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">🔴 Câblage BMP280</a><a href="cablage_td4_xbee.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">📡 Câblage XBee</a><a href="fiche_oral.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">🎓 Fiche Oral & Gemini</a>
+      </div>
+      <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] whitespace-nowrap shrink-0">🌙 Sombre</button>
+    </div>
+  </nav>
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+              INF1633 • FRDM-KL28Z
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] font-mono">
+              MKL28Z512VLL7
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">
+            Tableau de bord visuel — <span class="font-mono">Projet C</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Clique sur n'importe quel fichier ou bloc pour comprendre son rôle, voir nos modifications et suivre l'avancement.
+          </p>
+        </div>
+        <div class="text-left sm:text-right space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Étape actuelle</div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            TD1 à TD5 + FreeRTOS complets !
+          </div>
+        </div>
+      </div>
+
+      <!-- Roadmap Progress Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-[var(--border)]">
+        <div class="p-2.5 rounded-lg border border-[var(--success)] bg-[var(--content)]">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>TD1</span>
+            <span class="text-[var(--success)]">Validé</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">LED + Console + Module</div>
+        </div>
+        <div class="p-2.5 rounded-lg border border-[var(--success)] bg-[var(--content)]">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>TD2 (B1)</span>
+            <span class="text-[var(--success)]">Validé</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Horloge RTC</div>
+        </div>
+        <div class="p-2.5 rounded-lg border border-[var(--primary)] bg-[var(--content)]">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>TD3 (B2)</span>
+            <span class="text-[var(--primary)]">Prêt</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">BMP280 / LPI2C1</div>
+        </div>
+        <div class="p-2.5 rounded-lg border border-[var(--primary)] bg-[var(--content)]">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>TD4 (B3)</span>
+            <span class="text-[var(--primary)]">Prêt</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">XBee / LPUART2</div>
+        </div>
+        <div class="p-2.5 rounded-lg border border-[var(--success)] bg-[var(--content)] col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>TD5 (B4)</span>
+            <span class="text-[var(--success)]">Prêt à tester !</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">FreeRTOS 2 tâches</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" role="tablist">
+      <button id="tab-explorer" onclick="switchTab('explorer')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]">
+        1. Explorateur du workspace
+      </button>
+      <button id="tab-flow" onclick="switchTab('flow')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+        2. Fonctionnement du programme
+      </button>
+      <button id="tab-hardware" onclick="switchTab('hardware')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+        3. Broches &amp; Journal des updates
+      </button>
+    </nav>
+
+    <!-- TAB 1: WORKSPACE EXPLORER -->
+    <section id="panel-explorer" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <!-- File Tree -->
+      <div class="md:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold">Arborescence <span class="font-mono text-[var(--primary)]">Projet C/</span></h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Clique un fichier</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap gap-2 text-xs pb-2 border-b border-[var(--border)]">
+          <span class="inline-flex items-center gap-1 text-[var(--success)] font-medium">● Nouveau</span>
+          <span class="inline-flex items-center gap-1 text-[var(--warning)] font-medium">● Modifié</span>
+          <span class="inline-flex items-center gap-1 text-[var(--muted-foreground)]">● SDK prêt</span>
+          <span class="inline-flex items-center gap-1 text-[var(--error)] font-medium">● À ajouter</span>
+        </div>
+
+        <div id="file-tree" class="space-y-3 text-xs"></div>
+      </div>
+
+      <!-- File Inspector -->
+      <div class="md:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div id="file-detail"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PROGRAM FLOW -->
+    <section id="panel-flow" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">Comment le code s'exécute sur le microcontrôleur</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Compare ce qui tourne aujourd'hui (TD1) avec l'architecture finale du projet intégrateur.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="flow-btn-td1" onclick="setFlowView('td1')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+              Maintenant (TD1)
+            </button>
+            <button id="flow-btn-final" onclick="setFlowView('final')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+              Projet Final (B4)
+            </button>
+          </div>
+        </div>
+
+        <div id="flow-content"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HARDWARE & CHANGELOG -->
+    <section id="panel-hardware" class="hidden space-y-4">
+      <!-- Pinout -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm sm:text-base font-bold">Brochage FRDM-KL28Z — Vue d'ensemble (TD1 à TD5)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Module</th>
+                <th class="py-2 pr-3">Broche MCU</th>
+                <th class="py-2 pr-3">Connecteur FRDM</th>
+                <th class="py-2 pr-3">Fonction / Mux</th>
+                <th class="py-2">Statut</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y border-[var(--border)]">
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">LED Rouge (TD1, TD5)</td>
+                <td class="py-2.5 pr-3 font-mono">PTE29</td>
+                <td class="py-2.5 pr-3">Intégrée (active bas)</td>
+                <td class="py-2.5 pr-3 font-mono">GPIO (ALT1)</td>
+                <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] font-semibold">Actif (TD1)</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">Console OpenSDA</td>
+                <td class="py-2.5 pr-3 font-mono">PTB16 / PTB17</td>
+                <td class="py-2.5 pr-3">Port USB SDAUSB</td>
+                <td class="py-2.5 pr-3 font-mono">LPUART0 • 115200 8-N-1</td>
+                <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] font-semibold">Actif (TD1)</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">RTC (TD2)</td>
+                <td class="py-2.5 pr-3 font-mono">Interne (SOSC 32.768 kHz)</td>
+                <td class="py-2.5 pr-3">Aucun fil externe</td>
+                <td class="py-2.5 pr-3 font-mono">RTC / fsl_rtc</td>
+                <td class="py-2.5"><span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">Étape TD2</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">BMP280 I²C (TD3)</td>
+                <td class="py-2.5 pr-3 font-mono">PTC1 (SCL) / PTC2 (SDA)</td>
+                <td class="py-2.5 pr-3">A5 (J4-12) / A4 (J4-10) + 3.3V/GND</td>
+                <td class="py-2.5 pr-3 font-mono">LPI2C1 (ALT2) • 100 kHz • 0x76</td>
+                <td class="py-2.5"><span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">Étape TD3</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">XBee UART (TD4)</td>
+                <td class="py-2.5 pr-3 font-mono">PTD2 (RX) / PTD3 (TX)</td>
+                <td class="py-2.5 pr-3">D11 (DOUT) / D12 (DIN) + 3.3V/GND</td>
+                <td class="py-2.5 pr-3 font-mono">LPUART2 (ALT3) • 115200 • AP=0</td>
+                <td class="py-2.5"><span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">Étape TD4</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Changelog -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm sm:text-base font-bold">Journal des opérations effectuées</h2>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="font-semibold text-[var(--success)]">Update #7 — Intégration du noyau officiel FreeRTOS (TD5 / Projet Final)</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                Extraction des 26 fichiers officiels NXP <code class="font-mono">amazon-freertos/</code> (Cortex-M0+ + <code class="font-mono">heap_4.c</code>) + <code class="font-mono">FreeRTOSConfig.h</code> dans <code class="font-mono">Projet C</code>, mise à jour de <code class="font-mono">.cproject</code> (<code class="font-mono">FSL_RTOS_FREE_RTOS</code>), création de <code class="font-mono">td5_config.h</code> et de <code class="font-mono">Task_LED</code> + <code class="font-mono">Task_Mesure</code> dans <code class="font-mono">chef_projet.c</code>.
+              </p>
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">TD5 / Final</span>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="font-semibold">Update #6 — Ajout du module TD4 (XBee / LPUART2) + 2 interrupteurs</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                Création de <code class="font-mono">td4_config.h</code>, <code class="font-mono">td4_xbee_interface.h</code> et <code class="font-mono">td4_xbee_cuisine.c</code> (<code class="font-mono">LPUART2</code> sur D11/PTD2 RX et D12/PTD3 TX à 115200 bauds, AP=0) et interrupteurs <code class="font-mono">ACTIVER_BMP280</code> + <code class="font-mono">ACTIVER_XBEE</code> dans <code class="font-mono">chef_projet.c</code>.
+              </p>
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">TD4</span>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="font-semibold">Update #5 — Intégration TD2 (RTC) + TD3 (BMP280) + pilotes SDK</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                Ajout de <code class="font-mono">fsl_rtc.c/.h</code> et <code class="font-mono">fsl_lpi2c.c/.h</code> depuis tes projets SDK,
+                création des modules <code class="font-mono">td2_rtc_*</code> et <code class="font-mono">td3_bmp280_*</code>,
+                correction de 2 bugs (baudrate <code class="font-mono">1000000</code>→<code class="font-mono">100000</code> Hz et absence de <code class="font-mono">SDK_DelayAtLeastUs</code>),
+                et <code class="font-mono">chef_projet.c</code> unique.
+              </p>
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">TD2+TD3</span>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="font-semibold">Update #4 — Renommage pédagogique avec préfixe td1_</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                <code class="font-mono">td1_chef_projet.c</code> (main), <code class="font-mono">td1_outil.h</code> (init carte/LED),
+                <code class="font-mono">td1_interface.h</code> (menu/prototype) et <code class="font-mono">td1_cuisine.c</code> (implémentation) + commentaires en tête de chaque fichier.
+              </p>
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">TD1</span>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="font-semibold">Update #3 — TD1 préparé &amp; corrigé dans Projet C</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                Adaptation à <code class="font-mono">BOARD_InitBootPins</code> + <code class="font-mono">BOARD_InitBootClocks</code> et ouverture de MCUXpresso IDE.
+              </p>
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">TD1</span>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="font-semibold">Update #2 — Audit complet des TD1–TD5 et cahiers PDF</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                Confirmation capteur <strong>BMP280</strong> (Chip ID <code class="font-mono">0x58</code>), validation de la correction <code class="font-mono">LPUART2</code> pour KL28Z, et repérage du correctif <code class="font-mono">BOARD_BootClockRUN</code> → <code class="font-mono">BOARD_InitBootClocks</code>.
+              </p>
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">Analyse</span>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="font-semibold">Update #1 — État initial Git (commit <code class="font-mono">5bad5db</code>)</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                Baseline 0 (« Hello World ») sur FRDM-KL28Z sauvegardée dans Git avant toute modification.
+              </p>
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">Base</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const workspaceGroups = [
+      {
+        folder: "source/  (Ton code applicatif)",
+        items: [
+          {
+            id: "main",
+            name: "chef_projet.c",
+            status: "modified",
+            statusLabel: "MAIN UNIQUE",
+            role: "Point d'entrée unique (main) combinant TD1 + TD2 (RTC) + TD3 (BMP280).",
+            where: "Projet C → source → chef_projet.c",
+            whatChanged: "Remplace td1_chef_projet.c. Contient #define ACTIVER_BMP280 (0 = TD2 RTC seul sans fil, 1 = TD2+TD3 Baseline 2 avec BMP280).",
+            explanation: [
+              "Initialise la carte, la LED rouge, puis la RTC (TD2) et arrête tout si la date/heure est invalide.",
+              "Si ACTIVER_BMP280 = 0 : attend une touche et affiche l'heure HH:MM:SS + bascule LED rouge.",
+              "Si ACTIVER_BMP280 = 1 : initialise LPI2C1 (100 kHz) + BMP280 (0x58), puis affiche [HH:MM:SS] Temperature : XX.XX deg C toutes les ~2 s."
+            ],
+            code: `#define ACTIVER_BMP280 0  /* 0 = TD2 RTC seul, 1 = TD2 + TD3 BMP280 */\n\nstatus = RTC_App_Init(TD2_START_YEAR, TD2_START_MONTH, TD2_START_DAY,\n                      TD2_START_HOUR, TD2_START_MINUTE, TD2_START_SECOND);`
+          },
+          {
+            id: "td2_cfg",
+            name: "td2_config.h",
+            status: "new",
+            statusLabel: "TD2 • CONFIG",
+            role: "Date et heure initiale de la RTC (00:00:00 par défaut).",
+            where: "Projet C → source → td2_config.h",
+            whatChanged: "Permet de tester les 3 expériences TD2 (00:00:00, 14:30:00 et heure invalide 30:00:00) sans toucher au code.",
+            explanation: [
+              "TD2_START_HOUR = 30U provoque un refus propre de RTC_SetDatetime() et appelle APP_Fatal()."
+            ],
+            code: `#define TD2_START_HOUR   0U  /* Exp.2: 14U | Exp.3 erreur: 30U */\n#define TD2_START_MINUTE 0U\n#define TD2_START_SECOND 0U`
+          },
+          {
+            id: "td2_rtc",
+            name: "td2_rtc_interface.h / td2_rtc_cuisine.c",
+            status: "new",
+            statusLabel: "TD2 • RTC",
+            role: "Module RTC complet (menu + cuisine) prêt pour le Projet Intégrateur.",
+            where: "Projet C → source → td2_rtc_*",
+            whatChanged: "Encapsule le code qui fonctionnait déjà dans ton INF1633_TP2_RTC (RTC_SetClockSource(RTC)) avec affichage HH:MM:SS sans %02u.",
+            explanation: [
+              "RTC_App_Init() : RTC_Init -> RTC_SetClockSource(RTC) -> RTC_StopTimer -> RTC_SetDatetime -> RTC_StartTimer.",
+              "RTC_App_GetTime(&date) : lit le compteur matériel 32.768 kHz.",
+              "RTC_App_PrintTime(&date) : affiche dizaines et unités séparément."
+            ],
+            code: `RTC_StopTimer(RTC);\nstatus = RTC_SetDatetime(RTC, &date);\nif (status != kStatus_Success) return status;\nRTC_StartTimer(RTC);`
+          },
+          {
+            id: "td3_bmp",
+            name: "td3_bmp280_interface.h / td3_bmp280_cuisine.c",
+            status: "new",
+            statusLabel: "TD3 • BMP280",
+            role: "Pilote complet I²C (LPI2C1 à 100 kHz) et capteur BMP280 (Chip ID 0x58).",
+            where: "Projet C → source → td3_bmp280_*",
+            whatChanged: "Corrige 2 vrais bugs de ton ancien TP3 et du pack : baudrate corrigé 1000000 -> 100000 Hz, et délai BMP280_DelayMs() compatible sans SDK_DelayAtLeastUs.",
+            explanation: [
+              "BMP280_InitBusI2C1() : PTC1 (SCL) & PTC2 (SDA) en ALT2, FIRC Async 48 MHz, LPI2C1 à 100 kHz.",
+              "BMP280_Init() : vérifie Chip ID == 0x58, attend NVM, lit dig_T1/T2/T3.",
+              "BMP280_ReadTemperatureCentiC() : mode forced 0x21, attente bornée, 20 bits -> compensation Bosch 64 bits (0.01 °C), sortie inchangée si erreur."
+            ],
+            code: `#define BMP280_I2C_ADDRESS     (0x76U) /* 0x77 si SDO=3.3V */\n#define BMP280_I2C_BAUDRATE_HZ (100000U)`
+          },
+          {
+            id: "td4_xbee",
+            name: "td4_config.h / td4_xbee_interface.h / td4_xbee_cuisine.c",
+            status: "new",
+            statusLabel: "TD4 • XBEE",
+            role: "Module radio XBee transparent (AP=0) sur LPUART2 à 115200 bauds.",
+            where: "Projet C → source → td4_*",
+            whatChanged: "Utilise LPUART2 / fsl_lpuart (corrigé pour KL28Z) sur D11/PTD2 (RX <- DOUT) et D12/PTD3 (TX -> DIN), avec 3 modes de test (Émetteur, Récepteur, Boucle locale).",
+            explanation: [
+              "XBEE_UART_Init() : active PORTD, PTD2/PTD3 en ALT3, FIRC Async 48 MHz, LPUART2 115200 8-N-1.",
+              "XBEE_UART_SendString() : envoie la trame texte vers le XBee local (qui la transmet en 802.15.4).",
+              "Peut être testé sans XBee en mode boucle locale (TD4_MODE_XBEE = 2 + un fil entre D12 et D11)."
+            ],
+            code: `#define ACTIVER_BMP280 0\n#define ACTIVER_XBEE   0  /* 1 pour tester TD4 ou Baseline 3 */`
+          },
+          {
+            id: "support",
+            name: "td1_outil.h",
+            status: "new",
+            statusLabel: "TD1 • CORRIGÉ",
+            role: "La boîte à outils matérielle commune pour la FRDM-KL28Z.",
+            where: "Projet C → source → td1_outil.h",
+            whatChanged: "Renommé avec préfixe td1_ (garde TD1_OUTIL_H_) et corrigé pour ton SDK : appelle BOARD_InitBootPins() + BOARD_InitBootClocks() + BOARD_InitBootPeripherals().",
+            explanation: [
+              "APP_InitBoard() : initialise les broches OpenSDA (PTB16/PTB17), les horloges (HSRUN 96 MHz + FIRC 48 MHz + SOSC 32.768 kHz) et la console PRINTF.",
+              "APP_InitRedLED() : active l'horloge du Port E, route PTE29 en GPIO et éteint la LED rouge (active bas).",
+              "APP_Fatal(msg) : affiche l'erreur et arrête proprement le CPU dans une boucle infinie."
+            ],
+            code: `#ifndef TD1_OUTIL_H_\n#define TD1_OUTIL_H_\n\nstatic inline void APP_InitBoard(void)\n{\n    BOARD_InitBootPins();\n    BOARD_InitBootClocks();\n    BOARD_InitBootPeripherals();\n    BOARD_InitDebugConsole();\n}\n#endif`
+          },
+          {
+            id: "utils_h",
+            name: "td1_interface.h",
+            status: "new",
+            statusLabel: "TD1 • MENU",
+            role: "Le menu (interface publique) du module utilitaire TD1.",
+            where: "Projet C → source → td1_interface.h",
+            whatChanged: "Préfixé td1_ avec garde #ifndef TD1_INTERFACE_H_ et commentaire explicatif.",
+            explanation: [
+              "Déclare uniquement le prototype void AfficherSeparateur(void); sans exposer l'implémentation.",
+              "Permet à td1_chef_projet.c d'appeler la fonction sans avertissement de déclaration implicite."
+            ],
+            code: `#ifndef TD1_INTERFACE_H_\n#define TD1_INTERFACE_H_\n\nvoid AfficherSeparateur(void);\n\n#endif /* TD1_INTERFACE_H_ */`
+          },
+          {
+            id: "utils_c",
+            name: "td1_cuisine.c",
+            status: "new",
+            statusLabel: "TD1 • CUISINE",
+            role: "La cuisine (implémentation réelle) du module utilitaire TD1.",
+            where: "Projet C → source → td1_cuisine.c",
+            whatChanged: "Renommé avec préfixe td1_, inclut td1_interface.h (compilé automatiquement par MCUXpresso).",
+            explanation: [
+              "Définit AfficherSeparateur() qui imprime une ligne de tirets sur la console OpenSDA.",
+              "Idéal pour tester F5 (Step Into) vs F6 (Step Over) au débogueur : F5 ouvre td1_cuisine.c !"
+            ],
+            code: `#include "td1_interface.h"\n#include "fsl_debug_console.h"\n\nvoid AfficherSeparateur(void)\n{\n    PRINTF("----------------------------------------\\r\\n");\n}`
+          }
+        ]
+      },
+      {
+        folder: "board/  (Config officielle FRDM-KL28Z)",
+        items: [
+          {
+            id: "board_h",
+            name: "board.h / board.c",
+            status: "ok",
+            statusLabel: "SDK PRÊT",
+            role: "Macros de la carte FRDM-KL28Z (LEDs, boutons, console OpenSDA).",
+            where: "Projet C → board → board.h",
+            whatChanged: "Intact (fichier officiel généré par MCUXpresso — on ne le casse pas).",
+            explanation: [
+              "Définit LED_RED_INIT(), LED_RED_TOGGLE(), LOGIC_LED_OFF = 1U sur PTE29.",
+              "Configure BOARD_InitDebugConsole() sur LPUART0 à 115200 bauds."
+            ],
+            code: `#define BOARD_NAME "FRDM-KL28Z"\n#define BOARD_DEBUG_UART_BAUDRATE 115200\n#define BOARD_LED_RED_GPIO GPIOE\n#define BOARD_LED_RED_GPIO_PIN 29U`
+          },
+          {
+            id: "pin_clock",
+            name: "pin_mux.c & clock_config.c",
+            status: "ok",
+            statusLabel: "SDK PRÊT",
+            role: "Configuration des broches de démarrage et des horloges du MKL28Z.",
+            where: "Projet C → board → pin_mux.c / clock_config.c",
+            whatChanged: "Intacts. Inspectés pour corriger app_support.h.",
+            explanation: [
+              "BOARD_InitBootPins() appelle BOARD_InitDEBUG_UARTPins() (PTB16/PTB17).",
+              "BOARD_InitBootClocks() configure le cœur à 96 MHz, FIRC async à 48 MHz (utile pour LPI2C1/LPUART2) et SOSC à 32,768 kHz (utile pour la RTC)."
+            ],
+            code: `/* Horloges déjà actives grâce à BOARD_BootClockHSRUN() */\n// Core Clock   : 96 MHz\n// FIRCDIV3_CLK : 48 MHz (source LPI2C1 et LPUART2)\n// OSC32KCLK    : 32.768 kHz (source RTC)`
+          }
+        ]
+      },
+      {
+        folder: "drivers/  (Pilotes SDK NXP)",
+        items: [
+          {
+            id: "drv_ready",
+            name: "fsl_gpio, fsl_port, fsl_clock, fsl_lpuart, fsl_rtc, fsl_lpi2c",
+            status: "ok",
+            statusLabel: "SDK PRÊT",
+            role: "Tous les pilotes matériels nécessaires pour TD1, TD2, TD3 et TD4 sont installés !",
+            where: "Projet C → drivers",
+            whatChanged: "Ajoutés : fsl_rtc.c/.h (depuis INF1633_TP2_RTC) et fsl_lpi2c.c/.h (depuis INF1633_TP3_BMP280).",
+            explanation: [
+              "fsl_gpio + fsl_port : LED rouge (TD1, TD5) et mux broches I²C/UART.",
+              "fsl_rtc : horloge matérielle interne 32.768 kHz (TD2).",
+              "fsl_lpi2c : bus I²C maître pour le BMP280 (TD3).",
+              "fsl_lpuart : console OpenSDA (LPUART0) + XBee (LPUART2 au TD4) !"
+            ],
+            code: `// Tous les pilotes matériels sont prêts dans drivers/ :\n// - fsl_gpio, fsl_port, fsl_clock\n// - fsl_rtc.c/.h    (TD2)\n// - fsl_lpi2c.c/.h  (TD3 BMP280)\n// - fsl_lpuart.c/.h (TD4 XBee)`
+          },
+          {
+            id: "drv_missing",
+            name: "amazon-freertos/ + FreeRTOSConfig.h + td5_config.h",
+            status: "new",
+            statusLabel: "TD5 • INTÉGRÉ",
+            role: "Noyau temps réel FreeRTOS V10.0.1 officiel NXP (port ARM_CM0 + heap_4) prêt dans Projet C.",
+            where: "Projet C → amazon-freertos/ & source/FreeRTOSConfig.h",
+            whatChanged: "Extrait directement de ton SDK_2_5_0_FRDM-KL28Z_FreeRTOS.zip + .cproject configuré avec FSL_RTOS_FREE_RTOS et configUSE_TIMERS=0 pour n'afficher que Task_Mesure, Task_LED et IDLE dans Task List.",
+            explanation: [
+              "Task_LED (500 ms, priorité 1, 256 mots) : clignote la LED rouge via vTaskDelay().",
+              "Task_Mesure (2000 ms ou 5000 ms, priorité 1, 384 mots) : lit RTC (+ BMP280 + XBee si activés) via vTaskDelay().",
+              "IDLE (priorité 0) : créée automatiquement par FreeRTOS quand les 2 tâches sont Blocked."
+            ],
+            code: `xTaskCreate(Task_LED, "Task_LED", 256U, NULL, 1U, NULL);\nxTaskCreate(Task_Mesure, "Task_Mesure", 384U, NULL, 1U, NULL);\nvTaskStartScheduler();`
+          }
+        ]
+      }
+    ];
+
+    let selectedId = "main";
+
+    function statusColor(status) {
+      if (status === "new") return "text-[var(--success)]";
+      if (status === "modified") return "text-[var(--warning)]";
+      if (status === "missing") return "text-[var(--error)]";
+      return "text-[var(--muted-foreground)]";
+    }
+
+    function renderTree() {
+      const container = document.getElementById("file-tree");
+      container.innerHTML = workspaceGroups.map(group => `
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--muted-foreground)] px-1">${group.folder}</div>
+          <div class="space-y-1 pl-2 border-l border-[var(--border)]">
+            ${group.items.map(item => `
+              <button onclick="selectFile('${item.id}')"
+                class="w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition-colors ${
+                  item.id === selectedId
+                    ? "bg-[var(--secondary)] border border-[var(--primary)] font-semibold"
+                    : "hover:bg-[var(--content)] border border-transparent"
+                }">
+                <span class="font-mono truncate">${item.name}</span>
+                <span class="shrink-0 font-semibold ${statusColor(item.status)}">● ${item.statusLabel}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDetail() {
+      const allItems = workspaceGroups.flatMap(g => g.items);
+      const item = allItems.find(i => i.id === selectedId) || allItems[0];
+      const detail = document.getElementById("file-detail");
+      detail.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">${item.where}</div>
+            <h3 class="text-base font-bold font-mono mt-0.5">${item.name}</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)] ${statusColor(item.status)}">
+            ${item.statusLabel}
+          </span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Rôle</div>
+          <p class="text-sm">${item.role}</p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">Ce qui a été fait / vérifié</div>
+          <p class="text-xs leading-relaxed">${item.whatChanged}</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Ce qu'il faut comprendre (pour l'oral)</div>
+          <ul class="list-disc pl-4 space-y-1 text-xs leading-relaxed">
+            ${item.explanation.map(line => `<li>${line}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Extrait clé</div>
+          <pre class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono overflow-x-auto leading-relaxed">${item.code.replace(/</g, "&lt;")}</pre>
+        </div>
+      `;
+    }
+
+    function selectFile(id) {
+      selectedId = id;
+      renderTree();
+      renderDetail();
+    }
+
+    function switchTab(tab) {
+      ["explorer", "flow", "hardware"].forEach(name => {
+        document.getElementById(`panel-${name}`).classList.toggle("hidden", name !== tab);
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tab) {
+          btn.className = "tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]";
+        } else {
+          btn.className = "tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]";
+        }
+      });
+    }
+
+    function setFlowView(mode) {
+      const btnTd1 = document.getElementById("flow-btn-td1");
+      const btnFinal = document.getElementById("flow-btn-final");
+      btnTd1.className = mode === "td1"
+        ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+      btnFinal.className = mode === "final"
+        ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+
+      const container = document.getElementById("flow-content");
+      if (mode === "td1") {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-stretch text-xs">
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)] space-y-1.5">
+              <div class="font-bold text-[var(--primary)]">1. Démarrage main()</div>
+              <div class="font-mono text-[var(--muted-foreground)]">APP_InitBoard()</div>
+              <p>Active OpenSDA (115200 bauds) + horloge 96 MHz.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="font-bold">2. GPIO LED Rouge</div>
+              <div class="font-mono text-[var(--muted-foreground)]">APP_InitRedLED()</div>
+              <p>Horloge Port E + PTE29 en GPIO sortie (éteinte).</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="font-bold">3. Module externe</div>
+              <div class="font-mono text-[var(--muted-foreground)]">td1_cuisine.c</div>
+              <p>Appelle <code class="font-mono">AfficherSeparateur()</code> et affiche le titre TD1.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--success)] space-y-1.5">
+              <div class="font-bold text-[var(--success)]">4. Boucle infinie</div>
+              <div class="font-mono text-[var(--muted-foreground)]">for (;;)</div>
+              <p><code class="font-mono">compteur++</code> → <code class="font-mono">PRINTF</code> → <code class="font-mono">LED_RED_TOGGLE()</code> → boucle <code class="font-mono">delay</code>.</p>
+            </div>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] pt-2">
+            <strong>Ce que tu vérifies dans MCUXpresso :</strong> 0 erreur au Build, LED rouge qui clignote, compteur dans le Terminal Serial OpenSDA, et arrêt sur breakpoint (<code class="font-mono">F6</code> Step Over / <code class="font-mono">F5</code> Step Into).
+          </p>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)]">
+              <div class="font-bold text-[var(--primary)]">Phase 1 : main() — Initialisation unique (avant ordonnanceur)</div>
+              <p class="mt-1 text-[var(--muted-foreground)]">
+                Init Carte/Console → Init LED → Init RTC (TD2) → Init LPI2C1 + <code class="font-mono">BMP280_Init()</code> (TD3) → Init LPUART2/XBee (TD4).
+                <strong class="text-[var(--foreground)]">Si l'I²C ou un périphérique critique échoue : erreur affichée et ordonnanceur non démarré (T-6).</strong>
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--success)] space-y-1.5">
+                <div class="font-bold text-[var(--success)]">Task_Mesure (toutes les 5 s)</div>
+                <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                  <li>Lit l'heure via <strong>RTC</strong></li>
+                  <li>Lit la température <strong>BMP280</strong> (I²C)</li>
+                  <li>Formate la trame horodatée</li>
+                  <li>Affiche sur OpenSDA + envoie par <strong>XBee</strong></li>
+                  <li><code class="font-mono">vTaskDelay(5000 ms)</code></li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--warning)] space-y-1.5">
+                <div class="font-bold text-[var(--warning)]">Task_LED (toutes les 500 ms)</div>
+                <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                  <li>Bascule la LED rouge (<code class="font-mono">PTE29</code>)</li>
+                  <li>Preuve visuelle que le système vit</li>
+                  <li><code class="font-mono">vTaskDelay(500 ms)</code></li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                <div class="font-bold">IDLE (créée par FreeRTOS)</div>
+                <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                  <li>Tourne quand les 2 tâches sont en état <em>Blocked</em></li>
+                  <li>Visible dans <strong>FreeRTOS Task List</strong> (preuve F-4 / T-5)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    renderTree();
+    renderDetail();
+    setFlowView("td1");
+  </script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Câblage Visuel TD4 — FRDM-KL28Z ↔ XBee (LPUART2)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <script>
+    (function() {
+      const saved = localStorage.getItem('inf1633_theme');
+      if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('inf1633_theme', isDark ? 'dark' : 'light');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = document.documentElement.classList.contains('dark') ? '☀️ Clair' : '🌙 Sombre';
+    });
+  </script>
+  <style>
+    .wire-path { transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .wire-dim { opacity: 0.16; }
+    .wire-focus { stroke-width: 5.8 !important; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <nav class="sticky top-0 z-50 mb-4 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-3 sm:px-6 py-2.5 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">💻 Guide du Code</a><a href="workspace_dashboard.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">📊 Dashboard Projet</a><a href="cablage_frdm_kl28z.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">🔴 Câblage BMP280</a><a href="cablage_td4_xbee.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">📡 Câblage XBee</a><a href="fiche_oral.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap">🎓 Fiche Oral & Gemini</a>
+      </div>
+      <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] whitespace-nowrap shrink-0">🌙 Sombre</button>
+    </div>
+  </nav>
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+            TD4 • Radio XBee (LPUART2)
+          </span>
+          <span class="text-xs text-[var(--muted-foreground)] font-mono">115200 bauds • 8-N-1 • AP=0</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold">Câblage réel FRDM-KL28Z ↔ XBee A ══► XBee B (XCTU)</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Survole ou clique un fil en bas pour voir exactement quel trou compter et vérifier le croisement <strong>TX → DIN / RX ← DOUT</strong>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-radio" onclick="setMode('radio')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          Avec XBee (Labo)
+        </button>
+        <button id="btn-loop" onclick="setMode('loop')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          Sans XBee : Boucle locale (1 fil)
+        </button>
+      </div>
+    </header>
+
+    <!-- Safety Banner -->
+    <div class="bg-[var(--card)] border border-[var(--error)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center gap-2">
+      <span class="font-bold text-[var(--error)]">ATTENTION 3,3 V :</span>
+      <span>Débranche <strong>SDAUSB</strong> avant de câbler. Ne jamais appliquer <strong>5 V</strong> sur VCC, DIN ou DOUT d'un module XBee brut. Toujours croiser <strong>D12 (TX) → DIN</strong> et <strong>D11 (RX) ← DOUT</strong> + <strong>GND commun</strong>.</span>
+    </div>
+
+    <!-- SVG Wiring Diagram -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 overflow-x-auto">
+      <svg viewBox="0 0 1020 560" class="w-full min-w-[820px] h-auto select-none">
+
+        <!-- ================= LEFT: FRDM-KL28Z ================= -->
+        <g id="frdm-board">
+          <rect x="40" y="45" width="320" height="475" rx="18" fill="#7f1d1d" stroke="#f87171" stroke-width="3" />
+
+          <!-- USB Ports TOP -->
+          <rect x="78" y="30" width="66" height="30" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <text x="111" y="21" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">SDAUSB (PC)</text>
+
+          <rect x="256" y="30" width="66" height="30" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2" />
+          <text x="289" y="21" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">KL28Z USB</text>
+
+          <!-- MCU Chip -->
+          <rect x="152" y="205" width="96" height="96" rx="6" fill="#18181b" stroke="#52525b" stroke-width="2" />
+          <text x="200" y="247" text-anchor="middle" fill="#f4f4f5" font-size="12" font-weight="700">MKL28Z</text>
+          <text x="200" y="265" text-anchor="middle" fill="#a1a1aa" font-size="12">LPUART2</text>
+
+          <!-- RGB LED -->
+          <rect x="180" y="330" width="40" height="24" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+          <circle cx="200" cy="342" r="7" fill="#ef4444" />
+          <text x="200" y="370" text-anchor="middle" fill="#fecaca" font-size="12" font-weight="600">LED RGB</text>
+
+          <text x="200" y="420" text-anchor="middle" fill="#dcfce7" font-size="16" font-weight="700">FRDM-KL28Z</text>
+          <text x="200" y="440" text-anchor="middle" fill="#86efac" font-size="12">Rangée EXTÉRIEURE = trous pairs</text>
+
+          <!-- Headers Layer -->
+          <g id="headers-layer"></g>
+        </g>
+
+        <!-- ================= MIDDLE: XBEE A (Sur FRDM) ================= -->
+        <g id="xbee-a">
+          <rect x="500" y="135" width="195" height="290" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+          <!-- XBee chamfered top silhouette -->
+          <polygon points="555,152 640,152 662,175 662,218 533,218 533,175" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5" />
+          <text x="598" y="186" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">XBEE A</text>
+          <text x="598" y="204" text-anchor="middle" fill="#93c5fd" font-size="12">802.15.4 • AP=0</text>
+
+          <!-- 4 Pins on left side of XBee A -->
+          <!-- VCC pin 1 -->
+          <circle cx="518" cy="252" r="7.5" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+          <text x="534" y="256" fill="#ffffff" font-size="12" font-weight="700">VCC (pin 1 • 3.3V)</text>
+          <!-- DOUT pin 2 -->
+          <circle cx="518" cy="294" r="7.5" fill="#22c55e" stroke="#ffffff" stroke-width="2" />
+          <text x="534" y="298" fill="#ffffff" font-size="12" font-weight="700">DOUT (pin 2 • sort)</text>
+          <!-- DIN pin 3 -->
+          <circle cx="518" cy="336" r="7.5" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+          <text x="534" y="340" fill="#ffffff" font-size="12" font-weight="700">DIN (pin 3 • entre)</text>
+          <!-- GND pin 10 -->
+          <circle cx="518" cy="378" r="7.5" fill="#18181b" stroke="#ffffff" stroke-width="2" />
+          <text x="534" y="382" fill="#ffffff" font-size="12" font-weight="700">GND (pin 10)</text>
+
+          <text x="598" y="409" text-anchor="middle" fill="#94a3b8" font-size="12">Shield / adaptateur labo</text>
+        </g>
+
+        <!-- ================= RADIO WAVES ================= -->
+        <g id="radio-waves">
+          <path d="M 712 248 Q 730 280 712 312" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+          <path d="M 728 232 Q 754 280 728 328" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+          <path d="M 744 216 Q 778 280 744 344" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity="0.5" />
+          <text x="748" y="198" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">Radio 2,4 GHz</text>
+          <text x="748" y="370" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">CH=B • ID=37</text>
+        </g>
+
+        <!-- ================= RIGHT: XBEE B + PC XCTU ================= -->
+        <g id="xbee-b">
+          <rect x="802" y="170" width="186" height="220" rx="14" fill="#14532d" stroke="#4ade80" stroke-width="2.5" />
+          <text x="895" y="205" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">XBEE B (USB)</text>
+          <text x="895" y="226" text-anchor="middle" fill="#bbf7d0" font-size="12">Adaptateur USB-XBee</text>
+          <rect x="822" y="246" width="146" height="72" rx="8" fill="#0f172a" stroke="#86efac" stroke-width="1.5" />
+          <text x="895" y="272" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="700">Console XCTU</text>
+          <text x="895" y="292" text-anchor="middle" fill="#e2e8f0" font-size="12">ou 2e FRDM-KL28Z</text>
+          <text x="895" y="310" text-anchor="middle" fill="#94a3b8" font-size="12">Preuve réception T-4</text>
+          <text x="895" y="348" text-anchor="middle" fill="#dcfce7" font-size="12">DH/DL = SH/SL</text>
+          <text x="895" y="368" text-anchor="middle" fill="#bbf7d0" font-size="12">de XBee A (unicast)</text>
+        </g>
+
+        <!-- ================= WIRES LAYER ================= -->
+        <g id="wires-layer"></g>
+      </svg>
+    </div>
+
+    <!-- Interactive Wire Legend -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="legend-title" class="text-sm sm:text-base font-bold">Guide fil par fil — TD4 XBee (clique ou survole un fil)</h2>
+        <button onclick="highlightWire(null)" class="text-xs text-[var(--primary)] hover:underline">Tout afficher</button>
+      </div>
+      <div id="wire-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+
+    <!-- XCTU Quick Reference Table -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-sm sm:text-base font-bold">Aide-mémoire XCTU (à configurer sur les 2 XBee avant de brancher la FRDM)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3">Paramètre XCTU</th>
+              <th class="py-2 pr-3">XBee A (FRDM)</th>
+              <th class="py-2 pr-3">XBee B (PC / XCTU)</th>
+              <th class="py-2">Rôle</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y border-[var(--border)]">
+            <tr>
+              <td class="py-2 pr-3 font-mono font-bold">CH</td>
+              <td class="py-2 pr-3 font-mono">B</td>
+              <td class="py-2 pr-3 font-mono">B</td>
+              <td class="py-2">Même canal radio 2,4 GHz</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-mono font-bold">ID</td>
+              <td class="py-2 pr-3 font-mono">37</td>
+              <td class="py-2 pr-3 font-mono">37</td>
+              <td class="py-2">Même réseau PAN (si différent → rupture radio)</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-mono font-bold">BD</td>
+              <td class="py-2 pr-3 font-mono">115200</td>
+              <td class="py-2 pr-3 font-mono">115200</td>
+              <td class="py-2">Débit UART (doit égaler <code class="font-mono">XBEE_BAUDRATE</code> dans <code class="font-mono">td4_config.h</code>)</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-mono font-bold">AP</td>
+              <td class="py-2 pr-3 font-mono">0 (Transparent)</td>
+              <td class="py-2 pr-3 font-mono">0 (Transparent)</td>
+              <td class="py-2">Mode transparent 802.15.4 (« câble série sans fil »)</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-mono font-bold">DH / DL</td>
+              <td class="py-2 pr-3 font-mono">SH / SL de XBee B</td>
+              <td class="py-2 pr-3 font-mono">SH / SL de XBee A</td>
+              <td class="py-2">Point-à-point (ou <code class="font-mono">0 / FFFF</code> pour premier test broadcast). Cliquer <strong>Write</strong> !</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const J3_OUTER = [
+      { pin: 2,  label: "NC" },
+      { pin: 4,  label: "IOREF" },
+      { pin: 6,  label: "RST" },
+      { pin: 8,  label: "3.3V",  id: "J3_8" },
+      { pin: 10, label: "5V" },
+      { pin: 12, label: "GND" },
+      { pin: 14, label: "GND",   id: "J3_14" },
+      { pin: 16, label: "VIN" }
+    ];
+
+    const J2_OUTER = [
+      { pin: 20, label: "D15" },
+      { pin: 18, label: "D14" },
+      { pin: 16, label: "AREF" },
+      { pin: 14, label: "GND" },
+      { pin: 12, label: "D13" },
+      { pin: 10, label: "D12/TX", id: "J2_10" },
+      { pin: 8,  label: "D11/RX", id: "J2_8" },
+      { pin: 6,  label: "D10" },
+      { pin: 4,  label: "D9" },
+      { pin: 2,  label: "D8" }
+    ];
+
+    const pinCoords = {};
+    const spacing = 22;
+
+    function buildHeader(name, pins, startY, isLeft) {
+      const outerX = isLeft ? 62 : 338;
+      const innerX = isLeft ? 80 : 320;
+      const boxX = isLeft ? 50 : 308;
+      const boxH = pins.length * spacing + 14;
+      let svg = `<rect x="${boxX}" y="${startY - 14}" width="42" height="${boxH}" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1.5" />`;
+      svg += `<text x="${boxX + 21}" y="${startY - 20}" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="700">${name}</text>`;
+
+      pins.forEach((p, idx) => {
+        const y = startY + idx * spacing;
+        if (p.id) pinCoords[p.id] = { x: outerX, y };
+        svg += `<circle cx="${innerX}" cy="${y}" r="5" fill="#334155" stroke="#64748b" stroke-width="1" />`;
+        svg += `<circle id="hole-${p.id || name + '_' + p.pin}" cx="${outerX}" cy="${y}" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />`;
+        const textX = isLeft ? 98 : 302;
+        const anchor = isLeft ? "start" : "end";
+        const isKey = Boolean(p.id);
+        svg += `<text x="${textX}" y="${y + 4}" text-anchor="${anchor}" fill="${isKey ? '#ffffff' : '#bbf7d0'}" font-size="12" font-weight="${isKey ? '700' : '400'}">${p.label}</text>`;
+      });
+      return svg;
+    }
+
+    document.getElementById("headers-layer").innerHTML =
+      buildHeader("J3", J3_OUTER, 145, true) +
+      buildHeader("J2", J2_OUTER, 118, false);
+
+    const RADIO_WIRES = [
+      {
+        id: "xbee-vcc",
+        color: "#ef4444",
+        title: "Rouge : 3,3 V (J3 pin 8) → XBee VCC (pin 1)",
+        pinIds: ["J3_8"],
+        howToFind: "Connecteur J3 (haut-gauche), rangée EXTÉRIEURE, 4e trou depuis le haut = 3.3V.",
+        extra: "Alimentation 3,3 V du XBee (suivre le marquage si ton adaptateur a un régulateur).",
+        path: () => `M ${pinCoords.J3_8.x} ${pinCoords.J3_8.y} C 10 ${pinCoords.J3_8.y}, 10 82, 220 82 C 425 82, 430 252, 518 252`
+      },
+      {
+        id: "xbee-dout",
+        color: "#22c55e",
+        title: "Vert : XBee DOUT (pin 2) → D11 / PTD2 (LPUART2_RX)",
+        pinIds: ["J2_8"],
+        howToFind: "Connecteur J2 (haut-droite), rangée EXTÉRIEURE, 7e trou depuis le haut = D11 (J2 pin 8).",
+        extra: "Croisement UART : ce qui SORT du XBee (DOUT) ENTRE dans le RX (PTD2) de la FRDM.",
+        path: () => `M ${pinCoords.J2_8.x} ${pinCoords.J2_8.y} C 430 ${pinCoords.J2_8.y}, 430 294, 518 294`
+      },
+      {
+        id: "xbee-din",
+        color: "#f97316",
+        title: "Orange : D12 / PTD3 (LPUART2_TX) → XBee DIN (pin 3)",
+        pinIds: ["J2_10"],
+        howToFind: "Connecteur J2 (haut-droite), rangée EXTÉRIEURE, 6e trou depuis le haut = D12 (J2 pin 10).",
+        extra: "Croisement UART : ce qui SORT du TX (PTD3) de la FRDM ENTRE dans le XBee (DIN).",
+        path: () => `M ${pinCoords.J2_10.x} ${pinCoords.J2_10.y} C 450 ${pinCoords.J2_10.y}, 440 336, 518 336`
+      },
+      {
+        id: "xbee-gnd",
+        color: "#18181b",
+        strokeBorder: "#ffffff",
+        title: "Noir : GND (J3 pin 14) → XBee GND (pin 10)",
+        pinIds: ["J3_14"],
+        howToFind: "Connecteur J3 (haut-gauche), rangée EXTÉRIEURE, 7e trou depuis le haut = GND (ou pin 12).",
+        extra: "Masse commune indispensable pour que les niveaux 0/3,3 V soient compris.",
+        path: () => `M ${pinCoords.J3_14.x} ${pinCoords.J3_14.y} C 10 ${pinCoords.J3_14.y}, 10 538, 250 538 C 430 538, 430 378, 518 378`
+      }
+    ];
+
+    const LOOP_WIRES = [
+      {
+        id: "loop-wire",
+        color: "#eab308",
+        title: "Jaune (1 seul fil) : D12 (TX) → D11 (RX) — Boucle locale",
+        pinIds: ["J2_10", "J2_8"],
+        howToFind: "Relie directement les 2 trous voisins sur J2 (haut-droite, rangée EXTÉRIEURE) : 6e trou (D12) ↔ 7e trou (D11) !",
+        extra: "Dans td4_config.h : mettre TD4_MODE_XBEE = 2, et dans chef_projet.c : ACTIVER_XBEE = 1. Chaque lettre tapée revient en écho dans le Terminal !",
+        path: () => `M ${pinCoords.J2_10.x} ${pinCoords.J2_10.y} C 415 ${pinCoords.J2_10.y}, 415 ${pinCoords.J2_8.y}, ${pinCoords.J2_8.x} ${pinCoords.J2_8.y}`
+      }
+    ];
+
+    let mode = "radio";
+    let focused = null;
+
+    function render() {
+      const showRadio = (mode === "radio");
+      document.getElementById("xbee-a").style.opacity = showRadio ? "1" : "0.15";
+      document.getElementById("radio-waves").style.opacity = showRadio ? "1" : "0.12";
+      document.getElementById("xbee-b").style.opacity = showRadio ? "1" : "0.15";
+
+      Object.keys(pinCoords).forEach(id => {
+        const el = document.getElementById(`hole-${id}`);
+        if (el) {
+          el.setAttribute("fill", "#1e293b");
+          el.setAttribute("stroke", "#94a3b8");
+          el.setAttribute("r", "6");
+        }
+      });
+
+      const wires = showRadio ? RADIO_WIRES : LOOP_WIRES;
+      document.getElementById("wires-layer").innerHTML = wires.map(w => {
+        const dim = focused && focused !== w.id;
+        const foc = focused === w.id;
+        const d = w.path();
+        let html = "";
+        if (w.strokeBorder) {
+          html += `<path d="${d}" fill="none" stroke="${w.strokeBorder}" stroke-width="${foc ? 8 : 6.2}" stroke-linecap="round" class="wire-path ${dim ? 'wire-dim' : ''}" />`;
+        }
+        html += `<path d="${d}" fill="none" stroke="${w.color}" stroke-width="${foc ? 5.8 : 4}" stroke-linecap="round" class="wire-path ${dim ? 'wire-dim' : ''} ${foc ? 'wire-focus' : ''}" />`;
+        return html;
+      }).join("");
+
+      wires.forEach(w => {
+        w.pinIds.forEach(pid => {
+          const el = document.getElementById(`hole-${pid}`);
+          if (el) {
+            el.setAttribute("fill", w.color);
+            el.setAttribute("stroke", "#ffffff");
+            el.setAttribute("r", focused === w.id ? "8.5" : "7.2");
+          }
+        });
+      });
+
+      document.getElementById("legend-title").textContent = showRadio
+        ? "Guide fil par fil — TD4 XBee (clique ou survole un fil)"
+        : "Test sans XBee à la maison — Boucle locale LPUART2 (1 seul fil !)";
+
+      document.getElementById("wire-cards").innerHTML = wires.map(w => `
+        <button
+          onmouseenter="highlightWire('${w.id}')"
+          onmouseleave="highlightWire(null)"
+          onclick="highlightWire(focused === '${w.id}' ? null : '${w.id}')"
+          class="text-left p-3.5 rounded-xl border transition-colors ${
+            focused === w.id
+              ? 'border-[var(--primary)] bg-[var(--secondary)]'
+              : 'border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]'
+          }">
+          <div class="flex items-center gap-2 font-bold text-xs">
+            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-[var(--border)]" style="background:${w.color}"></span>
+            <span>${w.title}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1.5 leading-relaxed">${w.howToFind}</div>
+          <div class="text-xs mt-1 font-medium">${w.extra}</div>
+        </button>
+      `).join("");
+    }
+
+    function setMode(m) {
+      mode = m;
+      focused = null;
+      document.getElementById("btn-radio").className = (m === "radio")
+        ? "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+      document.getElementById("btn-loop").className = (m === "loop")
+        ? "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+      render();
+    }
+
+    function highlightWire(id) {
+      focused = id;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
